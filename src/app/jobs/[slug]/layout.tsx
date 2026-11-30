@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import { formatDate } from '@/lib/formatDate';
 
 // The job page itself is a client component, so it can't set its own <title>
 // or meta description. This server-side layout does it instead: it fetches
@@ -77,7 +78,7 @@ export async function generateMetadata(
     job.department ? `in ${clean(job.department)}` : '',
   ].filter(Boolean).join(' ');
   const seatsText = job.seats ? ` ${job.seats} post${job.seats > 1 ? 's' : ''}.` : '';
-  const lastDateText = job.lastDate ? ` Last date: ${clean(job.lastDate)}.` : '';
+  const lastDateText = job.lastDate ? ` Last date: ${formatDate(clean(job.lastDate))}.` : '';
   const defaultDescription = truncate(
     `${parts}.${seatsText}${lastDateText} Eligibility, quota, how to apply, plus free MCQs and preparation material on PrepHub PK.`,
     160,

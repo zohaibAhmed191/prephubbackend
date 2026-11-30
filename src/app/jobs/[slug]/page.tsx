@@ -10,6 +10,7 @@ import toast from 'react-hot-toast';
 import { sampleMCQs } from '@/lib/data';
 import { api, Job, Material } from '@/lib/api';
 import { daysLeft as getDaysLeft } from '@/lib/jobStatus';
+import { formatDate } from '@/lib/formatDate';
 import {
   ArrowLeft, MapPin, Users, Calendar, Clock, BookOpen,
   FileText, BarChart2, ChevronRight, CheckCircle, ExternalLink,
@@ -142,7 +143,7 @@ export default function JobDetailPage() {
                   { icon: <MapPin size={14} />, text: job.location },
                   { icon: <Users size={14} />, text: `${job.seats} seats` },
                   { icon: <BookOpen size={14} />, text: job.grade },
-                  { icon: <Calendar size={14} />, text: `Last date: ${job.lastDate}` },
+                  { icon: <Calendar size={14} />, text: `Last date: ${formatDate(job.lastDate)}` },
                 ].map((m, i) => (
                   <span key={i} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: 'rgba(255,255,255,0.65)' }}>
                     {m.icon} {m.text}
@@ -228,7 +229,7 @@ export default function JobDetailPage() {
                       { label: 'Age Limit', value: job.age },
                       { label: 'Grade / Scale', value: job.grade },
                       { label: 'Total Seats', value: `${job.seats} posts` },
-                      { label: 'Last Date', value: job.lastDate },
+                      { label: 'Last Date', value: formatDate(job.lastDate) },
                       { label: 'Commission', value: job.commission },
                     ].map((item, i) => (
                       <div key={i} style={{ background: 'var(--bg)', borderRadius: 10, padding: '14px 16px' }}>
