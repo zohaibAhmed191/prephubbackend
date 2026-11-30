@@ -118,6 +118,10 @@ export interface QuizQuestion {
 export interface QuizStart {
   jobId: number;
   jobTitle: string;
+  /** The subject this batch was limited to, or null for a mixed quiz. */
+  subject?: string | null;
+  /** The job's subjects that have MCQs, with counts (for the subject picker). */
+  subjects?: { subject: string; mcqCount: number }[];
   questions: QuizQuestion[];
 }
 
@@ -306,7 +310,9 @@ export const api = {
 
   getJob: (id: number | string) => request<{ job: Job }>(`/jobs/${id}`),
 
-  startQuiz: (jobId: number | string) => request<QuizStart>(`/jobs/${jobId}/quiz/start`),
+  // Optional subject limits the quiz to one of the job's subjects; omit it for a mixed quiz.
+  startQuiz: (jobId: number | string, subject?: string | null) =>
+    request<QuizStart>(`/jobs/${jobId}/quiz/start${subject ? `?subject=${encodeURIComponent(subject)}` : ''}`),
 
   submitQuiz: (jobId: number | string, answers: { id: number; selected: number | null }[]) =>
     request<{ attempt: QuizAttemptDetail }>(`/jobs/${jobId}/quiz/submit`, {

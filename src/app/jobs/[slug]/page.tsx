@@ -399,6 +399,23 @@ export default function JobDetailPage() {
                   <Link href={`/jobs/${job.slug}/quiz`} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 8, padding: '13px', borderRadius: 10, background: 'var(--primary)', color: 'white', fontSize: 14, fontWeight: 600, textDecoration: 'none' }}>
                     Practice all {job.mcqCount} MCQs <ChevronRight size={16} />
                   </Link>
+                  {job.mcqCount > 0 && job.subjects.length > 1 && (
+                    <div style={{ marginTop: 16 }}>
+                      <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--muted)', marginBottom: 10 }}>Or practise one subject at a time:</p>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                        {job.subjects.map(s => (
+                          <Link key={s} href={`/jobs/${job.slug}/quiz?subject=${encodeURIComponent(s)}`} style={{
+                            display: 'inline-flex', alignItems: 'center', gap: 4,
+                            padding: '8px 14px', borderRadius: 9, fontSize: 13, fontWeight: 600,
+                            border: '1.5px solid var(--border)', background: 'var(--white)',
+                            color: 'var(--primary)', textDecoration: 'none',
+                          }}>
+                            {s} <ChevronRight size={14} />
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
             </div>

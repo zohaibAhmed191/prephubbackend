@@ -32,6 +32,10 @@ export default function JobQuizPage() {
   const [flagged, setFlagged] = useState<Set<number>>(new Set());
   const [attempt, setAttempt] = useState<QuizAttemptDetail | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  // null = all subjects mixed; otherwise one of the job's subjects.
+  const [subject, setSubject] = useState<string | null>(null);
+  const [subjects, setSubjects] = useState<{ subject: string; mcqCount: number }[]>([]);
+  const [switching, setSwitching] = useState(false);
 
   const totalTime = questions.length * 60;
 
@@ -45,16 +49,24 @@ export default function JobQuizPage() {
     if (!slug) return;
 
     let cancelled = false;
+    // /jobs/{slug}/quiz?subject=English opens straight on that subject.
+    const initialSubject = new URLSearchParams(window.location.search).get('subject') || null;
     api.getJob(slug)
       .then(res => {
         if (cancelled) return null;
         setJobId(res.job.id);
-        return api.startQuiz(res.job.id);
+        return api.startQuiz(res.job.id, initialSubject).catch(err => {
+          // Unknown or empty subject in the link: fall back to a mixed quiz.
+          if (initialSubject) return api.startQuiz(res.job.id);
+          throw err;
+        });
       })
       .then(res => {
         if (cancelled || !res) return;
         setJobTitle(res.jobTitle);
         setQuestions(res.questions);
+        setSubject(res.subject ?? null);
+        setSubjects(res.subjects ?? []);
         setPhase('intro');
       })
       .catch(err => {
@@ -98,14 +110,37 @@ export default function JobQuizPage() {
     setPhase('test');
   };
 
+  // Switch between "all subjects" and a single subject on the intro screen.
+  const chooseSubject = (next: string | null) => {
+    if (!jobId || switching || next === subject) return;
+    setSwitching(true);
+    api.startQuiz(jobId, next)
+      .then(res => {
+        setQuestions(res.questions);
+        setSubject(res.subject ?? null);
+        setSubjects(res.subjects ?? subjects);
+        const url = new URL(window.location.href);
+        if (res.subject) url.searchParams.set('subject', res.subject);
+        else url.searchParams.delete('subject');
+        window.history.replaceState(null, '', url.toString());
+      })
+      .catch(err => {
+        setErrorMessage(err?.message || 'Could not load questions for this subject.');
+        setPhase('error');
+      })
+      .finally(() => setSwitching(false));
+  };
+
   const restartWithFreshBatch = () => {
     if (!jobId) return;
     setAttempt(null);
     setPhase('loading');
-    api.startQuiz(jobId)
+    api.startQuiz(jobId, subject)
       .then(res => {
         setJobTitle(res.jobTitle);
         setQuestions(res.questions);
+        setSubject(res.subject ?? null);
+        setSubjects(res.subjects ?? subjects);
         setPhase('intro');
       })
       .catch(err => {
@@ -179,14 +214,51 @@ export default function JobQuizPage() {
           <div style={{ maxWidth: 700, margin: '0 auto', textAlign: 'center' }}>
             <div style={{ fontSize: 40, marginBottom: 12 }}>🎯</div>
             <h1 style={{ fontSize: 30, fontWeight: 800, color: 'white', marginBottom: 10, fontFamily: 'Sora, sans-serif' }}>{jobTitle}</h1>
-            <p style={{ fontSize: 15, color: '#94A3B8' }}>Mock test, random questions from this job&apos;s MCQ bank</p>
+            <p style={{ fontSize: 15, color: '#94A3B8' }}>
+              {subject ? <>Practice test: <strong style={{ color: 'white' }}>{subject}</strong></> : <>Mock test, random questions from all of this job&apos;s subjects</>}
+            </p>
           </div>
         </div>
         <div style={{ maxWidth: 700, margin: '0 auto', padding: '40px 20px' }}>
+          {subjects.length > 1 && (
+            <div style={{ background: 'var(--white)', borderRadius: 16, padding: 24, border: '1.5px solid var(--border)', marginBottom: 20 }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 14 }}>
+                <h3 style={{ fontSize: 16, fontWeight: 700, color: 'var(--dark)' }}>Choose what to practise</h3>
+                {switching && <Spinner size={16} />}
+              </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                {[{ subject: null as string | null, mcqCount: subjects.reduce((n, s) => n + s.mcqCount, 0), label: 'All subjects (mixed)' },
+                  ...subjects.map(s => ({ ...s, label: s.subject }))].map(opt => {
+                  const selected = opt.subject === subject;
+                  return (
+                    <button key={opt.label} type="button" disabled={switching} onClick={() => chooseSubject(opt.subject)} style={{
+                      display: 'inline-flex', alignItems: 'center', gap: 8,
+                      padding: '9px 14px', borderRadius: 10, cursor: switching ? 'wait' : 'pointer',
+                      fontSize: 13, fontWeight: 600, fontFamily: 'DM Sans, sans-serif',
+                      border: selected ? '1.5px solid var(--primary)' : '1.5px solid var(--border)',
+                      background: selected ? 'var(--primary)' : 'var(--white)',
+                      color: selected ? 'white' : 'var(--dark)',
+                    }}>
+                      {opt.label}
+                      <span style={{
+                        fontSize: 11, fontWeight: 700, padding: '1px 7px', borderRadius: 10,
+                        background: selected ? 'rgba(255,255,255,0.2)' : 'var(--bg)',
+                        color: selected ? 'white' : 'var(--muted)',
+                      }}>{opt.mcqCount}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <p style={{ fontSize: 12, color: 'var(--muted)', marginTop: 12 }}>
+                Each test picks {questions.length} random questions from your choice. Start again for a fresh set.
+              </p>
+            </div>
+          )}
           <div style={{ background: 'var(--white)', borderRadius: 16, padding: 28, border: '1.5px solid var(--border)', marginBottom: 24 }}>
             <h3 style={{ fontSize: 16, fontWeight: 700, color: 'var(--dark)', marginBottom: 20 }}>Test Configuration</h3>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 14 }}>
               {[
+                { label: 'Subject', value: subject ?? 'All subjects' },
                 { label: 'Total Questions', value: `${questions.length} MCQs` },
                 { label: 'Time Allowed', value: `${Math.floor(totalTime / 60)} minutes` },
                 { label: 'Marks per MCQ', value: '1 mark each' },
