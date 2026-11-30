@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { Calendar, MapPin, Users, BookOpen, ChevronRight, Clock } from 'lucide-react';
 import { jobHref } from '@/lib/api';
+import { daysLeft as getDaysLeft, deadlineLabel } from '@/lib/jobStatus';
 
 interface Job {
   id: number;
@@ -20,8 +21,9 @@ interface Job {
 }
 
 export default function JobCard({ job }: { job: Job }) {
-  const daysLeft = Math.ceil((new Date(job.lastDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
-  const isUrgent = daysLeft <= 7;
+  const daysLeft = getDaysLeft(job);
+  const isClosed = daysLeft < 0;
+  const isUrgent = !isClosed && daysLeft <= 7;
   const tagClass = `tag-${job.commission.toLowerCase()}`;
 
   return (
@@ -33,8 +35,9 @@ export default function JobCard({ job }: { job: Job }) {
         border: `1.5px solid ${job.featured ? 'rgba(27,79,216,0.2)' : 'var(--border)'}`,
         position: 'relative',
         overflow: 'hidden',
+        opacity: isClosed ? 0.78 : 1,
       }}>
-        {job.featured && (
+        {job.featured && !isClosed && (
           <div style={{
             position: 'absolute', top: 0, right: 0,
             background: 'linear-gradient(135deg, #1B4FD8, #6366F1)',
@@ -85,10 +88,19 @@ export default function JobCard({ job }: { job: Job }) {
         {/* Bottom row */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 12, borderTop: '1px solid var(--border)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <Clock size={13} color={isUrgent ? '#E11D48' : 'var(--muted)'} />
-            <span style={{ fontSize: 13, color: isUrgent ? '#E11D48' : 'var(--muted)', fontWeight: isUrgent ? 600 : 400 }}>
-              {daysLeft > 0 ? `${daysLeft} days left` : 'Closed'}
-            </span>
+            {isClosed ? (
+              <span style={{
+                background: 'var(--bg)', color: 'var(--muted)', border: '1px solid var(--border)',
+                padding: '2px 9px', borderRadius: 5, fontSize: 11, fontWeight: 700, letterSpacing: '0.3px',
+              }}>CLOSED</span>
+            ) : (
+              <>
+                <Clock size={13} color={isUrgent ? '#E11D48' : 'var(--muted)'} />
+                <span style={{ fontSize: 13, color: isUrgent ? '#E11D48' : 'var(--muted)', fontWeight: isUrgent ? 600 : 400 }}>
+                  {deadlineLabel(job)}
+                </span>
+              </>
+            )}
             {job.prepReady && (
               <span style={{
                 background: 'var(--success-light)', color: 'var(--success)',

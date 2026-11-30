@@ -9,6 +9,7 @@ import PageLoader from '@/components/Spinner';
 import toast from 'react-hot-toast';
 import { sampleMCQs } from '@/lib/data';
 import { api, Job, Material } from '@/lib/api';
+import { daysLeft as getDaysLeft } from '@/lib/jobStatus';
 import {
   ArrowLeft, MapPin, Users, Calendar, Clock, BookOpen,
   FileText, BarChart2, ChevronRight, CheckCircle, ExternalLink,
@@ -89,8 +90,9 @@ export default function JobDetailPage() {
     );
   }
 
-  const daysLeft = Math.ceil((new Date(job.lastDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
-  const isUrgent = daysLeft <= 7;
+  const daysLeft = getDaysLeft(job);
+  const isClosed = daysLeft < 0;
+  const isUrgent = !isClosed && daysLeft <= 7;
   const tagClass = `tag-${job.commission.toLowerCase()}`;
   const relatedMCQs = job.mcqs && job.mcqs.length > 0 ? job.mcqs.slice(0, 4) : sampleMCQs.slice(0, 4);
 
@@ -157,10 +159,10 @@ export default function JobDetailPage() {
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 2 }}>
                   <Clock size={14} color={isUrgent ? '#F87171' : 'rgba(255,255,255,0.6)'} />
-                  <span style={{ fontSize: 12, color: isUrgent ? '#F87171' : 'rgba(255,255,255,0.6)' }}>Time remaining</span>
+                  <span style={{ fontSize: 12, color: isUrgent ? '#F87171' : 'rgba(255,255,255,0.6)' }}>{isClosed ? 'Applications' : 'Time remaining'}</span>
                 </div>
                 <div style={{ fontSize: 20, fontWeight: 800, color: isUrgent ? '#F87171' : 'white', fontFamily: 'Sora, sans-serif' }}>
-                  {daysLeft > 0 ? `${daysLeft} days` : 'Closed'}
+                  {isClosed ? 'Closed' : daysLeft === 0 ? 'Last day' : `${daysLeft} day${daysLeft === 1 ? '' : 's'}`}
                 </div>
               </div>
               <div style={{ display: 'flex', gap: 8 }}>

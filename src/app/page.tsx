@@ -9,6 +9,8 @@ import AuthModal from '@/components/AuthModal';
 import { Spinner } from '@/components/Spinner';
 import { useAuth } from '@/lib/auth-context';
 import { api, Job, Subject, RecentResult } from '@/lib/api';
+import JobStatusToggle from '@/components/JobStatusToggle';
+import { filterByStatus, isJobClosed, JobStatusFilter } from '@/lib/jobStatus';
 import { Search, ArrowRight, BookOpen, FileText, BarChart2, Bell, Users, TrendingUp, CheckCircle, Star, ChevronRight, Briefcase, Zap, Sparkles } from 'lucide-react';
 
 // "3 days ago" style label for the recent results feed.
@@ -60,6 +62,7 @@ export default function HomePage() {
   const [authOpen, setAuthOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState('All');
+  const [jobStatus, setJobStatus] = useState<JobStatusFilter>('active');
   const filters = ['All', 'FPSC', 'PPSC', 'SPSC', 'NTS', 'CSS', 'NPF'];
   const [jobs, setJobs] = useState<Job[]>([]);
   const [jobsLoading, setJobsLoading] = useState(true);
@@ -67,6 +70,11 @@ export default function HomePage() {
   const [subjectsLoading, setSubjectsLoading] = useState(true);
   const [recentResults, setRecentResults] = useState<RecentResult[]>([]);
   const [resultsLoading, setResultsLoading] = useState(true);
+
+  const activeJobsCount = jobs.filter(j => !isJobClosed(j)).length;
+  const commissionJobs = jobs.filter(j => activeFilter === 'All' || j.commission === activeFilter);
+  const closedInCommission = commissionJobs.filter(isJobClosed).length;
+  const shownJobs = filterByStatus(commissionJobs, jobStatus);
 
   useEffect(() => {
     let cancelled = false;
@@ -168,7 +176,7 @@ export default function HomePage() {
       <section style={{ background: 'var(--dark-2)', padding: '28px 20px' }}>
         <div style={{ maxWidth: 1000, margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))' }}>
           {[
-            { label: 'Active Jobs', value: jobsLoading ? null : jobs.length.toLocaleString(), icon: <Briefcase size={18} color="#818CF8" /> },
+            { label: 'Active Jobs', value: jobsLoading ? null : activeJobsCount.toLocaleString(), icon: <Briefcase size={18} color="#818CF8" /> },
             { label: 'MCQs in Bank', value: '50k+', icon: <BookOpen size={18} color="#4ADE80" /> },
             { label: 'Students', value: '8k+', icon: <Users size={18} color="#FCD34D" /> },
             { label: 'Pass Rate', value: '99%', icon: <TrendingUp size={18} color="#F87171" /> },
@@ -199,6 +207,14 @@ export default function HomePage() {
             </div>
             <Link href="/jobs" style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--primary)', fontSize: 14, fontWeight: 600, textDecoration: 'none' }}>View all <ChevronRight size={16} /></Link>
           </div>
+          <div style={{ marginBottom: 14 }}>
+            <JobStatusToggle
+              value={jobStatus}
+              onChange={setJobStatus}
+              activeCount={jobsLoading ? undefined : commissionJobs.length - closedInCommission}
+              closedCount={jobsLoading ? undefined : closedInCommission}
+            />
+          </div>
           <div style={{ display: 'flex', gap: 8, marginBottom: 24, flexWrap: 'wrap' }}>
             {filters.map(f => (
               <button key={f} onClick={() => setActiveFilter(f)} style={{ padding: '8px 16px', borderRadius: 8, cursor: 'pointer', fontSize: 13, fontWeight: 600, fontFamily: 'DM Sans, sans-serif', background: activeFilter === f ? 'var(--primary)' : 'var(--white)', color: activeFilter === f ? 'white' : 'var(--muted)', border: activeFilter === f ? 'none' : '1.5px solid var(--border)', transition: 'all 0.15s ease' }}>{f}</button>
@@ -209,14 +225,22 @@ export default function HomePage() {
               <Spinner size={28} />
               <p style={{ fontSize: 14, color: 'var(--muted)' }}>Loading latest jobs...</p>
             </div>
+          ) : shownJobs.length === 0 ? (
+            <div style={{ textAlign: 'center', padding: '44px 20px', background: 'var(--white)', borderRadius: 14, border: '1.5px solid var(--border)' }}>
+              <p style={{ fontSize: 15, fontWeight: 600, color: 'var(--dark)', marginBottom: 4 }}>
+                {jobStatus === 'active' ? 'No active jobs right now' : 'No closed jobs yet'}
+                {activeFilter !== 'All' ? ` for ${activeFilter}` : ''}
+              </p>
+              <p style={{ fontSize: 13, color: 'var(--muted)' }}>New job alerts are added daily. Check back soon.</p>
+            </div>
           ) : (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 18 }}>
-              {jobs.filter(j => activeFilter === 'All' || j.commission === activeFilter).slice(0, 6).map(job => <JobCard key={job.id} job={job} />)}
+              {shownJobs.slice(0, 6).map(job => <JobCard key={job.id} job={job} />)}
             </div>
           )}
           <div style={{ textAlign: 'center', marginTop: 32 }}>
-            <Link href="/jobs" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'var(--primary-light)', color: 'var(--primary)', padding: '13px 32px', borderRadius: 10, fontSize: 15, fontWeight: 600, textDecoration: 'none' }}>
-              Browse all {jobsLoading ? '' : jobs.length.toLocaleString()} jobs <ArrowRight size={16} />
+            <Link href={jobStatus === 'closed' ? '/jobs?status=closed' : '/jobs'} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'var(--primary-light)', color: 'var(--primary)', padding: '13px 32px', borderRadius: 10, fontSize: 15, fontWeight: 600, textDecoration: 'none' }}>
+              Browse all {jobsLoading ? '' : (jobStatus === 'closed' ? jobs.length - activeJobsCount : activeJobsCount).toLocaleString()} {jobStatus} jobs <ArrowRight size={16} />
             </Link>
           </div>
         </div>

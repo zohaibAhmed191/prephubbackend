@@ -7,6 +7,8 @@ import JobCard from '@/components/JobCard';
 import AuthModal from '@/components/AuthModal';
 import { Spinner } from '@/components/Spinner';
 import { api, Job } from '@/lib/api';
+import JobStatusToggle from '@/components/JobStatusToggle';
+import { filterByStatus, isJobClosed, JobStatusFilter } from '@/lib/jobStatus';
 import { Search, Filter, SlidersHorizontal, X } from 'lucide-react';
 
 const commissions = ['All', 'FPSC', 'PPSC', 'SPSC', 'NTS', 'CSS', 'KPPSC', 'BPSC', 'NPF'];
@@ -18,6 +20,8 @@ function JobsContent() {
   const [search, setSearch] = useState(() => params.get('q') || '');
   const [commission, setCommission] = useState('All');
   const [location, setLocation] = useState('All');
+  // Active by default; ?status=closed opens the closed list directly.
+  const [status, setStatus] = useState<JobStatusFilter>(() => (params.get('status') === 'closed' ? 'closed' : 'active'));
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [jobs, setJobs] = useState<Job[]>([]);
   const [loading, setLoading] = useState(true);
@@ -43,12 +47,27 @@ function JobsContent() {
     };
   }, []);
 
-  const filtered = jobs.filter(j => {
+  const changeStatus = (next: JobStatusFilter) => {
+    setStatus(next);
+    // Keep the choice in the URL so it survives a refresh and can be shared.
+    const url = new URL(window.location.href);
+    if (next === 'closed') url.searchParams.set('status', 'closed');
+    else url.searchParams.delete('status');
+    window.history.replaceState(null, '', url.toString());
+  };
+
+  // Search + commission + location first, then split by status, so the
+  // Active / Closed counts always match the other filters in use.
+  const matching = jobs.filter(j => {
     const matchSearch = j.title.toLowerCase().includes(search.toLowerCase()) || j.department.toLowerCase().includes(search.toLowerCase());
     const matchComm = commission === 'All' || j.commission === commission;
     const matchLoc = location === 'All' || j.location === location;
     return matchSearch && matchComm && matchLoc;
   });
+  const closedCount = matching.filter(isJobClosed).length;
+  const activeCount = matching.length - closedCount;
+  const filtered = filterByStatus(matching, status);
+  const totalActive = jobs.filter(j => !isJobClosed(j)).length;
 
   return (
     <>
@@ -59,7 +78,9 @@ function JobsContent() {
       <div style={{ background: 'var(--dark)', padding: '40px 20px 50px' }}>
         <div style={{ maxWidth: 900, margin: '0 auto', textAlign: 'center' }}>
           <h1 style={{ fontSize: 36, fontWeight: 800, color: 'white', marginBottom: 12, fontFamily: 'Sora, sans-serif' }}>Government Job Alerts</h1>
-          <p style={{ fontSize: 16, color: '#94A3B8', marginBottom: 28 }}>1,250+ active jobs from FPSC, PPSC, SPSC, NTS and more, updated daily</p>
+          <p style={{ fontSize: 16, color: '#94A3B8', marginBottom: 28 }}>
+            {loading || loadError ? 'Active' : `${totalActive.toLocaleString()} active`} jobs from FPSC, PPSC, SPSC, NTS and more, updated daily
+          </p>
           <div style={{ background: 'white', borderRadius: 12, padding: '10px 16px', display: 'flex', alignItems: 'center', gap: 12, maxWidth: 560, margin: '0 auto' }}>
             <Search size={18} color="var(--muted)" />
             <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search by job title or department..." style={{ flex: 1, border: 'none', outline: 'none', fontSize: 15, fontFamily: 'DM Sans, sans-serif' }} />
@@ -120,11 +141,19 @@ function JobsContent() {
 
           {/* Jobs List */}
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-              <p style={{ fontSize: 14, color: 'var(--muted)' }}>
-                Showing <strong style={{ color: 'var(--dark)' }}>{filtered.length}</strong> jobs
-                {commission !== 'All' && ` for ${commission}`}
-              </p>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 20 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
+                <JobStatusToggle
+                  value={status}
+                  onChange={changeStatus}
+                  activeCount={loading ? undefined : activeCount}
+                  closedCount={loading ? undefined : closedCount}
+                />
+                <p style={{ fontSize: 14, color: 'var(--muted)' }}>
+                  Showing <strong style={{ color: 'var(--dark)' }}>{filtered.length}</strong> {status} jobs
+                  {commission !== 'All' && ` for ${commission}`}
+                </p>
+              </div>
               <button onClick={() => setFiltersOpen(true)} className="mobile-filter-btn" style={{
                 display: 'none', alignItems: 'center', gap: 6, padding: '8px 14px',
                 borderRadius: 8, border: '1.5px solid var(--border)', background: 'white',
@@ -147,8 +176,14 @@ function JobsContent() {
             ) : filtered.length === 0 ? (
               <div style={{ textAlign: 'center', padding: '60px 20px', background: 'var(--white)', borderRadius: 14, border: '1.5px solid var(--border)' }}>
                 <div style={{ fontSize: 48, marginBottom: 12 }}>🔍</div>
-                <h3 style={{ fontSize: 18, fontWeight: 700, color: 'var(--dark)', marginBottom: 8 }}>No jobs found</h3>
-                <p style={{ fontSize: 14, color: 'var(--muted)' }}>Try adjusting your search or filters</p>
+                <h3 style={{ fontSize: 18, fontWeight: 700, color: 'var(--dark)', marginBottom: 8 }}>
+                  {status === 'active' ? 'No active jobs found' : 'No closed jobs found'}
+                </h3>
+                <p style={{ fontSize: 14, color: 'var(--muted)' }}>
+                  {status === 'active' && closedCount > 0
+                    ? <>No open jobs match right now. <button onClick={() => changeStatus('closed')} style={{ background: 'none', border: 'none', padding: 0, color: 'var(--primary)', fontWeight: 600, cursor: 'pointer', fontSize: 14, fontFamily: 'inherit' }}>See {closedCount} closed job{closedCount === 1 ? '' : 's'}</button></>
+                    : 'Try adjusting your search or filters'}
+                </p>
               </div>
             ) : (
               <div style={{ display: 'grid', gap: 16 }}>
