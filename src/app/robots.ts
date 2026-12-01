@@ -1,18 +1,20 @@
 import type { MetadataRoute } from 'next';
-
-const SITE_URL = (process.env.SITE_URL || 'https://prephubpk.com').replace(/\/$/, '');
+import { SITE_URL } from '@/lib/site';
 
 export default function robots(): MetadataRoute.Robots {
+  // Login-gated / interactive pages have nothing useful to index. Everything
+  // else, including for AI search crawlers (GPTBot, ClaudeBot, PerplexityBot,
+  // Google-Extended), is open so PrepHub can be cited in AI answers.
+  const disallow = ['/profile', '/auth/', '/jobs/*/quiz', '/subjects/*/quiz', '/api/'];
   return {
-    rules: {
-      userAgent: '*',
-      allow: '/',
-      // Login-gated or purely interactive pages, nothing for a crawler to
-      // usefully index there anyway (a logged-out visit just bounces to a
-      // login prompt).
-      disallow: ['/profile', '/auth/', '/jobs/*/quiz', '/subjects/*/quiz'],
-    },
+    rules: [
+      { userAgent: '*', allow: '/', disallow },
+      {
+        userAgent: ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'PerplexityBot', 'Google-Extended', 'Applebot-Extended', 'Bingbot'],
+        allow: '/',
+        disallow,
+      },
+    ],
     sitemap: `${SITE_URL}/sitemap.xml`,
-    host: SITE_URL,
   };
 }

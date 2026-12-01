@@ -1,50 +1,49 @@
 import type { MetadataRoute } from 'next';
-import type { Job } from '@/lib/api';
+import { getJobsServer, getSubjectMcqsServer, getSubjectsServer } from '@/lib/server-api';
+import { COMMISSIONS, SITE_URL, slugify } from '@/lib/site';
+import { isJobClosed } from '@/lib/jobStatus';
 
-// Set SITE_URL in production if the live domain differs.
-const SITE_URL = (process.env.SITE_URL || 'https://prephubpk.com').replace(/\/$/, '');
-// Server-side only, talks to the backend directly rather than bouncing
-// through this same Next.js server's own /api rewrite.
-const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:8000';
-
-async function getPublishedJobs(): Promise<Job[]> {
-  try {
-    const res = await fetch(`${BACKEND_URL}/api/jobs`, { next: { revalidate: 3600 } });
-    if (!res.ok) return [];
-    const data = await res.json();
-    return Array.isArray(data.jobs) ? data.jobs : [];
-  } catch {
-    // Sitemap generation should never fail the whole page just because the
-    // backend was briefly unreachable, fall back to the static routes only.
-    return [];
-  }
-}
+// Regenerated at most once an hour from live data.
+export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const jobs = await getPublishedJobs();
+  const [jobs, subjects] = await Promise.all([getJobsServer(), getSubjectsServer()]);
+  const now = new Date();
+  const newest = jobs.map(j => j.publishDate).filter(Boolean).sort().pop();
 
   const staticRoutes: MetadataRoute.Sitemap = [
-    { url: `${SITE_URL}/`, changeFrequency: 'daily', priority: 1 },
-    { url: `${SITE_URL}/jobs`, changeFrequency: 'daily', priority: 0.9 },
-    { url: `${SITE_URL}/mcqs`, changeFrequency: 'weekly', priority: 0.7 },
+    { url: `${SITE_URL}/`, lastModified: newest || now, changeFrequency: 'daily', priority: 1 },
+    { url: `${SITE_URL}/jobs`, lastModified: newest || now, changeFrequency: 'daily', priority: 0.9 },
+    { url: `${SITE_URL}/mcqs`, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${SITE_URL}/mock-test`, changeFrequency: 'weekly', priority: 0.6 },
     { url: `${SITE_URL}/about`, changeFrequency: 'monthly', priority: 0.4 },
-    { url: `${SITE_URL}/contact`, changeFrequency: 'monthly', priority: 0.4 },
-    { url: `${SITE_URL}/advertise`, changeFrequency: 'monthly', priority: 0.3 },
-    { url: `${SITE_URL}/privacy-policy`, changeFrequency: 'yearly', priority: 0.2 },
-    { url: `${SITE_URL}/terms-of-service`, changeFrequency: 'yearly', priority: 0.2 },
-    { url: `${SITE_URL}/disclaimer`, changeFrequency: 'yearly', priority: 0.2 },
+    { url: `${SITE_URL}/contact`, changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${SITE_URL}/advertise`, changeFrequency: 'yearly', priority: 0.2 },
+    { url: `${SITE_URL}/privacy-policy`, changeFrequency: 'yearly', priority: 0.1 },
+    { url: `${SITE_URL}/terms-of-service`, changeFrequency: 'yearly', priority: 0.1 },
+    { url: `${SITE_URL}/disclaimer`, changeFrequency: 'yearly', priority: 0.1 },
   ];
 
-  // /jobs/{slug}, same URL shape the app itself links to (see lib/api.ts's
-  // jobHref helper), kept up to date automatically since this is generated
-  // from the live jobs list on every sitemap request.
-  const jobRoutes: MetadataRoute.Sitemap = jobs.map(job => ({
-    url: `${SITE_URL}/jobs/${job.slug}`,
-    lastModified: job.publishDate || undefined,
-    changeFrequency: 'daily',
-    priority: job.featured ? 0.8 : 0.6,
-  }));
+  // Commission landing pages, only those that actually have jobs (others are noindex).
+  const commissionRoutes: MetadataRoute.Sitemap = Object.entries(COMMISSIONS)
+    .filter(([, c]) => jobs.some(j => j.commission.toUpperCase() === c.code))
+    .map(([id]) => ({ url: `${SITE_URL}/jobs/${id}`, lastModified: newest || now, changeFrequency: 'daily', priority: 0.85 }));
 
-  return [...staticRoutes, ...jobRoutes];
+  // Subject MCQ pages, only once the backend's public MCQ endpoint is live.
+  const mcqEndpointLive = subjects.length > 0 && !!(await getSubjectMcqsServer(subjects[0].subject, 1));
+  const subjectRoutes: MetadataRoute.Sitemap = mcqEndpointLive
+    ? subjects.map(s => ({ url: `${SITE_URL}/mcqs/${slugify(s.subject)}`, changeFrequency: 'weekly' as const, priority: 0.7 }))
+    : [];
+
+  const jobRoutes: MetadataRoute.Sitemap = jobs.map(job => {
+    const closed = isJobClosed(job);
+    return {
+      url: `${SITE_URL}/jobs/${job.slug}`,
+      lastModified: job.publishDate || undefined,
+      changeFrequency: closed ? 'monthly' : 'daily',
+      priority: closed ? 0.4 : job.featured ? 0.8 : 0.7,
+    };
+  });
+
+  return [...staticRoutes, ...commissionRoutes, ...subjectRoutes, ...jobRoutes];
 }

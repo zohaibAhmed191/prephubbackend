@@ -4,26 +4,39 @@ import "./globals.css";
 import { AuthProvider } from "@/lib/auth-context";
 import { Toaster } from "react-hot-toast";
 import MotionReveal from "@/components/MotionReveal";
+import JsonLd from "@/components/JsonLd";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { organizationLd, websiteLd } from "@/lib/seo";
 
-const siteTitle = "PrepHub PK - Pakistan's #1 Government Job Preparation Platform";
-const siteDescription = "Find FPSC, PPSC, SPSC, NTS, CSS, NPF job alerts and prepare with MCQs, mock tests, and study material. Free for everyone.";
-// Set SITE_URL in production if the live domain differs, this
-// is what canonical/OG URLs resolve against (also used by sitemap.ts/robots.ts).
-const SITE_URL = process.env.SITE_URL || 'https://prephubpk.com';
+const siteTitle = "PrepHub PK: Govt Jobs in Pakistan, MCQs & Mock Tests";
+const siteDescription = "Latest FPSC, PPSC, SPSC, KPPSC, NTS and CSS government jobs in Pakistan, with free subject-wise MCQs with answers and timed mock tests for every job.";
 // Google Tag Manager container ID (e.g. GTM-XXXXXXX). Set GTM_ID in Vercel's
 // environment variables. If it's not set, GTM is simply not loaded.
 const GTM_ID = process.env.GTM_ID?.trim();
 
+// Note: no canonical here on purpose. A canonical in the root layout would be
+// inherited by every page that doesn't set its own and point them all at the
+// homepage. Each page sets its own canonical via pageMeta() in lib/seo.ts.
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: siteTitle,
+  title: { default: siteTitle, template: `%s | ${SITE_NAME}` },
   description: siteDescription,
-  keywords: "FPSC jobs, PPSC jobs, SPSC jobs, NTS test, CSS exam, NPF Testing and Assessment Services, Pakistan government jobs, MCQ practice, mock test, PrepHub PK",
-  applicationName: "PrepHub PK",
+  applicationName: SITE_NAME,
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
+  },
+  // Paste the code from Google Search Console / Bing Webmaster Tools into
+  // these Vercel env vars to verify ownership (no redeploy of code needed).
+  verification: {
+    ...(process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : {}),
+    ...(process.env.BING_SITE_VERIFICATION ? { other: { "msvalidate.01": process.env.BING_SITE_VERIFICATION } } : {}),
+  },
   openGraph: {
     title: siteTitle,
     description: siteDescription,
-    siteName: "PrepHub PK",
+    siteName: SITE_NAME,
     type: "website",
     locale: "en_PK",
   },
@@ -32,11 +45,12 @@ export const metadata: Metadata = {
     title: siteTitle,
     description: siteDescription,
   },
+  category: "education",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth">
+    <html lang="en-PK" suppressHydrationWarning data-scroll-behavior="smooth">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -60,6 +74,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             />
           </noscript>
         )}
+        <JsonLd data={[organizationLd, websiteLd]} />
         <AuthProvider googleClientId={process.env.GOOGLE_CLIENT_ID || ''}>
           {children}
           <MotionReveal />

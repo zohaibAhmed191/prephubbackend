@@ -1,3 +1,4 @@
+'use client';
 import Link from 'next/link';
 import { Award } from 'lucide-react';
 
@@ -30,8 +31,13 @@ export default function Footer() {
           {/* Jobs by Commission */}
           <div>
             <h4 style={{ fontSize: 14, fontWeight: 600, marginBottom: 16, color: 'white' }}>Jobs by Commission</h4>
-            {['FPSC Jobs', 'PPSC Jobs', 'SPSC Jobs', 'NTS Jobs', 'CSS Exam', 'KPPSC Jobs', 'BPSC Jobs', 'NPF Jobs'].map(item => (
-              <Link key={item} href="/jobs" style={{
+            {[
+              { label: 'FPSC Jobs', href: '/jobs/fpsc' }, { label: 'PPSC Jobs', href: '/jobs/ppsc' },
+              { label: 'SPSC Jobs', href: '/jobs/spsc' }, { label: 'KPPSC Jobs', href: '/jobs/kppsc' },
+              { label: 'BPSC Jobs', href: '/jobs/bpsc' }, { label: 'NTS Jobs', href: '/jobs/nts' },
+              { label: 'CSS Exam', href: '/jobs/css' }, { label: 'NPF Jobs', href: '/jobs/npf' },
+            ].map(({ label: item, href }) => (
+              <Link key={item} href={href} style={{
                 display: 'block', fontSize: 14, color: '#94A3B8', textDecoration: 'none',
                 marginBottom: 10, transition: 'color 0.1s ease',
               }}
@@ -46,8 +52,13 @@ export default function Footer() {
           {/* Preparation */}
           <div>
             <h4 style={{ fontSize: 14, fontWeight: 600, marginBottom: 16, color: 'white' }}>Preparation</h4>
-            {['MCQ Practice', 'Mock Tests', 'Subject Notes', 'Current Affairs', 'English MCQs', 'Pakistan Studies'].map(item => (
-              <Link key={item} href="/mcqs" style={{
+            {[
+              { label: 'All MCQs', href: '/mcqs' }, { label: 'Mock Tests', href: '/mock-test' },
+              { label: 'English MCQs', href: '/mcqs/english' }, { label: 'General Knowledge MCQs', href: '/mcqs/general-knowledge' },
+              { label: 'Current Affairs MCQs', href: '/mcqs/current-affairs' }, { label: 'Islamic Studies MCQs', href: '/mcqs/islamic-studies' },
+              { label: 'Everyday Science MCQs', href: '/mcqs/everyday-science' }, { label: 'Computer MCQs', href: '/mcqs/computer-science' },
+            ].map(({ label: item, href }) => (
+              <Link key={item} href={href} style={{
                 display: 'block', fontSize: 14, color: '#94A3B8', textDecoration: 'none',
                 marginBottom: 10, transition: 'color 0.1s ease',
               }}
