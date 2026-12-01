@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Claude working files (SQL/docs generated for the database) - keep out of git
+/Claude outputs/
