@@ -362,17 +362,17 @@ export default function HomePage() {
               <p style={{ fontSize: 13, color: 'var(--muted)', padding: '12px 0' }}>No mock tests taken yet, be the first!</p>
             ) : (
               recentResults.map((r, i) => (
-                <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '11px 0', borderBottom: i < recentResults.length - 1 ? '1px solid var(--border)' : 'none' }}>
+                <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderBottom: i < recentResults.length - 1 ? '1px solid var(--border)' : 'none' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                     <div style={{ width: 34, height: 34, borderRadius: '50%', background: `hsl(${i * 70 + 180}, 55%, 88%)`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 700, color: `hsl(${i * 70 + 180}, 55%, 30%)` }}>{r.name.charAt(0)}</div>
                     <div>
-                      <p style={{ fontSize: 14, fontWeight: 600, color: 'var(--dark)' }}>{r.name}</p>
-                      <p style={{ fontSize: 12, color: 'var(--muted)' }}>{r.exam}</p>
+                      <p style={{ fontSize: 14, fontWeight: 600, color: 'var(--dark)', margin: 0, lineHeight: 1.3 }}>{r.name}</p>
+                      <p style={{ fontSize: 12, color: 'var(--muted)', margin: '2px 0 0', lineHeight: 1.3 }}>{r.exam}</p>
                     </div>
                   </div>
                   <div style={{ textAlign: 'right' }}>
                     <div style={{ background: r.score >= 80 ? 'var(--success-light)' : 'var(--primary-light)', color: r.score >= 80 ? 'var(--success)' : 'var(--primary)', padding: '3px 10px', borderRadius: 6, fontSize: 14, fontWeight: 700 }}>{r.score}%</div>
-                    <p style={{ fontSize: 11, color: 'var(--muted)', marginTop: 2 }}>{timeAgo(r.takenAt)}</p>
+                    <p style={{ fontSize: 11, color: 'var(--muted)', margin: '4px 0 0', lineHeight: 1.3 }}>{timeAgo(r.takenAt)}</p>
                   </div>
                 </div>
               ))
