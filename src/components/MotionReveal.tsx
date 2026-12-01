@@ -22,7 +22,7 @@ const TARGETS = [
   'div[style*="border-radius"][style*="linear-gradient(135deg, rgb(27, 79, 216)"]',
 ].join(',');
 
-const SKIP = '.ph-header, .ph-announce, .modal-overlay, [role="dialog"], .ph-hero, footer, [data-no-reveal]';
+const SKIP = '.ph-header, .ph-announce, .modal-overlay, [role="dialog"], .ph-hero, footer:not(.ph-footer), .ph-footer *, [data-no-reveal]';
 
 export default function MotionReveal() {
   const pathname = usePathname();

@@ -174,3 +174,31 @@ button:not(:disabled):active { transform: scale(0.98); }
   .ph-rv { opacity: 1 !important; transform: none !important; }
   button:not(:disabled):active { transform: none; }
 }
+
+/* Rounded footer card (matches navbar + headers) */
+.ph-footer {
+  width: min(1200px, calc(100% - 32px));
+  margin: 80px auto 16px;
+  border-radius: 28px;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow: 0 18px 48px rgba(15,23,42,0.16);
+}
+.ph-footer::before {
+  content: '';
+  position: absolute;
+  inset: -40%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(99,102,241,0.16), transparent 38%),
+    radial-gradient(circle at 80% 80%, rgba(27,79,216,0.18), transparent 42%);
+  animation: phGlow 18s ease-in-out infinite alternate;
+}
+@media (max-width: 768px) {
+  .ph-footer { width: calc(100% - 20px); margin: 56px auto 10px; border-radius: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ph-footer::before { animation: none !important; }
+}

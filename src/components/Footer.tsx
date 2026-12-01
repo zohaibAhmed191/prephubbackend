@@ -4,7 +4,7 @@ import { Award } from 'lucide-react';
 
 export default function Footer() {
   return (
-    <footer style={{ background: 'var(--dark)', color: 'white', marginTop: 80 }}>
+    <footer className="ph-footer" data-reveal style={{ background: 'var(--dark)', color: 'white' }}>
       <div style={{ maxWidth: 1280, margin: '0 auto', padding: '60px 20px 40px' }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 40, marginBottom: 48 }}>
           {/* Brand */}
