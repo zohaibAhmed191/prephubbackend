@@ -10,7 +10,7 @@ import JobStatusToggle from '@/components/JobStatusToggle';
 import { filterByStatus, isJobClosed, JobStatusFilter } from '@/lib/jobStatus';
 import { Search, Filter, SlidersHorizontal, X } from 'lucide-react';
 
-const commissions = ['All', 'FPSC', 'PPSC', 'SPSC', 'NTS', 'CSS', 'KPPSC', 'BPSC', 'NPF'];
+const commissions = ['All', 'FPSC', 'PPSC', 'SPSC', 'ECP', 'NTS', 'CSS', 'KPPSC', 'BPSC', 'NPF'];
 
 // Rendered by the server page (./page.tsx) with the jobs list already
 // loaded, so every job link is in the first HTML response for crawlers.

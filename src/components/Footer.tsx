@@ -34,7 +34,8 @@ export default function Footer() {
             {[
               { label: 'FPSC Jobs', href: '/jobs/fpsc' }, { label: 'PPSC Jobs', href: '/jobs/ppsc' },
               { label: 'SPSC Jobs', href: '/jobs/spsc' }, { label: 'KPPSC Jobs', href: '/jobs/kppsc' },
-              { label: 'BPSC Jobs', href: '/jobs/bpsc' }, { label: 'NTS Jobs', href: '/jobs/nts' },
+              { label: 'BPSC Jobs', href: '/jobs/bpsc' }, { label: 'ECP Jobs', href: '/jobs/ecp' },
+              { label: 'NTS Jobs', href: '/jobs/nts' },
               { label: 'CSS Exam', href: '/jobs/css' }, { label: 'NPF Jobs', href: '/jobs/npf' },
             ].map(({ label: item, href }) => (
               <Link key={item} href={href} style={{

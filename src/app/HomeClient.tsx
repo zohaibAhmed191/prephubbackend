@@ -64,7 +64,7 @@ export default function HomeClient({ initialJobs = [], initialSubjects = [] }: {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState('All');
   const [jobStatus, setJobStatus] = useState<JobStatusFilter>('active');
-  const filters = ['All', 'FPSC', 'PPSC', 'SPSC', 'NTS', 'CSS', 'NPF'];
+  const filters = ['All', 'FPSC', 'PPSC', 'SPSC', 'ECP', 'NTS', 'CSS', 'NPF'];
   const [jobs, setJobs] = useState<Job[]>(initialJobs);
   const [jobsLoading, setJobsLoading] = useState(initialJobs.length === 0);
   const [subjects, setSubjects] = useState<Subject[]>(initialSubjects);

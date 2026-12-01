@@ -34,6 +34,7 @@ export const COMMISSIONS: Record<string, { code: string; name: string; region: s
   spsc: { code: 'SPSC', name: 'Sindh Public Service Commission', region: 'Sindh', site: 'https://www.spsc.gov.pk' },
   kppsc: { code: 'KPPSC', name: 'Khyber Pakhtunkhwa Public Service Commission', region: 'Khyber Pakhtunkhwa', site: 'https://www.kppsc.gov.pk' },
   bpsc: { code: 'BPSC', name: 'Balochistan Public Service Commission', region: 'Balochistan', site: 'https://www.bpsc.gob.pk' },
+  ecp: { code: 'ECP', name: 'Election Commission of Pakistan', region: 'All provinces', site: 'https://jobs.ecp.gov.pk' },
   nts: { code: 'NTS', name: 'National Testing Service', region: 'All Pakistan' },
   css: { code: 'CSS', name: 'Central Superior Services (CSS) Exam', region: 'Federal (all Pakistan)', site: 'https://www.fpsc.gov.pk' },
   npf: { code: 'NPF', name: 'NPF Testing and Assessment Services', region: 'All Pakistan' },
