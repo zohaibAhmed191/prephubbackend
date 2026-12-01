@@ -96,6 +96,8 @@ export default function JobDetailClient({ slug, initialJob, related = [] }: { sl
   const isClosed = daysLeft < 0;
   const isUrgent = !isClosed && daysLeft <= 7;
   const tagClass = `tag-${job.commission.toLowerCase()}`;
+  // No MCQs yet: hide the mock test buttons and show a "being prepared" message instead of sample questions.
+  const hasMcqs = job.mcqCount > 0;
   const relatedMCQs = job.mcqs && job.mcqs.length > 0 ? job.mcqs.slice(0, 4) : sampleMCQs.slice(0, 4);
 
   const tabs = [
@@ -371,7 +373,21 @@ export default function JobDetailClient({ slug, initialJob, related = [] }: { sl
               )}
 
               {/* MCQs */}
-              {activeTab === 'mcqs' && (
+              {activeTab === 'mcqs' && !hasMcqs && (
+                <div style={{ textAlign: 'center', padding: '36px 16px' }}>
+                  <div style={{ width: 52, height: 52, borderRadius: 14, background: 'var(--primary-light)', color: 'var(--primary)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginBottom: 14 }}>
+                    <Clock size={24} />
+                  </div>
+                  <h2 style={{ fontSize: 17, fontWeight: 700, color: 'var(--dark)', marginBottom: 8 }}>MCQs for this job are being prepared</h2>
+                  <p style={{ fontSize: 14, color: 'var(--muted)', maxWidth: 420, margin: '0 auto 20px', lineHeight: 1.6 }}>
+                    Job-specific MCQs and the mock test will be added soon. Meanwhile, start with subject-wise MCQs for common test subjects.
+                  </p>
+                  <Link href="/mcqs" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '11px 20px', borderRadius: 10, background: 'var(--primary)', color: 'white', fontSize: 14, fontWeight: 600, textDecoration: 'none' }}>
+                    Browse subject-wise MCQs <ChevronRight size={16} />
+                  </Link>
+                </div>
+              )}
+              {activeTab === 'mcqs' && hasMcqs && (
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
                     <p style={{ fontSize: 14, color: 'var(--muted)' }}>Sample MCQs for this exam</p>
@@ -432,10 +448,24 @@ export default function JobDetailClient({ slug, initialJob, related = [] }: { sl
         <div style={{ width: 280, flexShrink: 0 }} className="detail-sidebar">
           <div style={{ background: 'linear-gradient(135deg, #1B4FD8, #6366F1)', borderRadius: 14, padding: 20, marginBottom: 16, color: 'white' }}>
             <h2 style={{ fontSize: 16, fontWeight: 700, marginBottom: 8, fontFamily: 'Sora, sans-serif' }}>Start Preparing Now</h2>
-            <p style={{ fontSize: 13, opacity: 0.85, marginBottom: 16, lineHeight: 1.5 }}>Take a full mock test for this exact exam and track your progress.</p>
-            <Link href={`/jobs/${job.slug}/quiz`} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, background: 'white', color: 'var(--primary)', padding: '11px', borderRadius: 9, fontWeight: 700, fontSize: 14, textDecoration: 'none' }}>
-              Take Mock Test <ChevronRight size={15} />
-            </Link>
+            {hasMcqs ? (
+              <>
+                <p style={{ fontSize: 13, opacity: 0.85, marginBottom: 16, lineHeight: 1.5 }}>Take a full mock test for this exact exam and track your progress.</p>
+                <Link href={`/jobs/${job.slug}/quiz`} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, background: 'white', color: 'var(--primary)', padding: '11px', borderRadius: 9, fontWeight: 700, fontSize: 14, textDecoration: 'none' }}>
+                  Take Mock Test <ChevronRight size={15} />
+                </Link>
+              </>
+            ) : (
+              <>
+                <p style={{ fontSize: 13, opacity: 0.85, marginBottom: 16, lineHeight: 1.5 }}>The mock test for this job is being prepared and will be available soon.</p>
+                <button type="button" disabled aria-disabled="true" title="MCQs for this job are not available yet" style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, background: 'rgba(255,255,255,0.22)', color: 'rgba(255,255,255,0.9)', padding: '11px', borderRadius: 9, fontWeight: 700, fontSize: 14, border: '1px dashed rgba(255,255,255,0.5)', cursor: 'not-allowed', fontFamily: 'inherit' }}>
+                  <Clock size={15} /> Mock Test Coming Soon
+                </button>
+                <Link href="/mcqs" style={{ display: 'block', textAlign: 'center', marginTop: 10, color: 'white', fontSize: 13, fontWeight: 600, textDecoration: 'underline', textUnderlineOffset: 3 }}>
+                  Practise subject-wise MCQs meanwhile
+                </Link>
+              </>
+            )}
           </div>
 
           <div style={{ background: 'var(--white)', borderRadius: 14, padding: 18, border: '1.5px solid var(--border)', marginBottom: 16 }}>
