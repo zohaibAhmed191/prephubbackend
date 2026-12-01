@@ -11,6 +11,7 @@ import { api, Job, Material } from '@/lib/api';
 import { daysLeft as getDaysLeft } from '@/lib/jobStatus';
 import { formatDate } from '@/lib/formatDate';
 import { slugify } from '@/lib/site';
+import { useAuth } from '@/lib/auth-context';
 import {
   ArrowLeft, MapPin, Users, Calendar, Clock, BookOpen,
   FileText, BarChart2, ChevronRight, CheckCircle, ExternalLink,
@@ -25,6 +26,7 @@ export type RelatedJob = Pick<Job, 'slug' | 'title' | 'grade' | 'commission' | '
 export default function JobDetailClient({ slug, initialJob, related = [] }: { slug: string; initialJob?: Job | null; related?: RelatedJob[] }) {
 
   const [authOpen, setAuthOpen] = useState(false);
+  const { user, loading: authLoading } = useAuth();
   const [activeTab, setActiveTab] = useState<'overview' | 'prep' | 'mcqs'>('overview');
   const [bookmarked, setBookmarked] = useState(false);
   const [job, setJob] = useState<Job | null>(initialJob ?? null);
@@ -353,7 +355,10 @@ export default function JobDetailClient({ slug, initialJob, related = [] }: { sl
                                   )}
                                 </div>
                                 {material.content && (
-                                  <div className="rich-content" style={{ fontSize: 13, color: 'var(--muted)', lineHeight: 1.7 }} dangerouslySetInnerHTML={{ __html: material.content }} />
+                                  <details className="prep-details" open={key === 'key_points'}>
+                                    <summary>{key === 'key_points' ? 'Show / hide key points' : 'Read full notes'}</summary>
+                                    <div className="rich-content" style={{ fontSize: 13.5, color: 'var(--dark-3)', lineHeight: 1.75, marginTop: 10 }} dangerouslySetInnerHTML={{ __html: material.content }} />
+                                  </details>
                                 )}
                               </div>
                             );
@@ -362,13 +367,26 @@ export default function JobDetailClient({ slug, initialJob, related = [] }: { sl
                       </div>
                     );
                   })}
-                  <button onClick={() => setAuthOpen(true)} style={{
-                    width: '100%', marginTop: 8, padding: '13px', borderRadius: 10,
-                    background: 'var(--primary)', border: 'none', color: 'white',
-                    fontSize: 14, fontWeight: 600, cursor: 'pointer', fontFamily: 'DM Sans, sans-serif',
-                  }}>
-                    Sign up to access full prep material
-                  </button>
+                  {/* Logged out: invite to sign up. Logged in: point to the mock test instead. */}
+                  {!authLoading && !user && (
+                    <button onClick={() => setAuthOpen(true)} style={{
+                      width: '100%', marginTop: 8, padding: '13px', borderRadius: 10,
+                      background: 'var(--primary)', border: 'none', color: 'white',
+                      fontSize: 14, fontWeight: 600, cursor: 'pointer', fontFamily: 'DM Sans, sans-serif',
+                    }}>
+                      Sign up free to save your progress
+                    </button>
+                  )}
+                  {!authLoading && user && hasMcqs && (
+                    <Link href={`/jobs/${job.slug}/quiz`} style={{
+                      display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
+                      width: '100%', marginTop: 8, padding: '13px', borderRadius: 10,
+                      background: 'var(--primary)', color: 'white', textDecoration: 'none',
+                      fontSize: 14, fontWeight: 600,
+                    }}>
+                      Done reading? Take the mock test <ChevronRight size={16} />
+                    </Link>
+                  )}
                 </div>
               )}
 
@@ -529,6 +547,13 @@ export default function JobDetailClient({ slug, initialJob, related = [] }: { sl
         .rich-content ul, .rich-content ol { margin: 0 0 12px; padding-left: 22px; }
         .rich-content li { margin-bottom: 4px; }
         .rich-content a { color: var(--primary); }
+        .rich-content h3 { font-size: 15px; font-weight: 700; color: var(--dark); margin: 18px 0 8px; }
+        .rich-content h3:first-child { margin-top: 0; }
+        .rich-content strong { color: var(--dark); }
+        .prep-details > summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--primary); list-style: none; display: inline-flex; align-items: center; gap: 6px; }
+        .prep-details > summary::-webkit-details-marker { display: none; }
+        .prep-details > summary::before { content: '\\25B8'; transition: transform 0.2s ease; display: inline-block; }
+        .prep-details[open] > summary::before { transform: rotate(90deg); }
       `}</style>
     </>
   );
