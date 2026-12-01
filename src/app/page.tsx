@@ -6,7 +6,7 @@ import { CURRENT_YEAR } from '@/lib/site';
 
 // Server Component: loads jobs + subjects on the server so the homepage HTML
 // already contains every job card and subject link for search engines.
-export const revalidate = 300;
+export const revalidate = 60;
 
 export const metadata: Metadata = pageMeta({
   title: `Govt Jobs in Pakistan ${CURRENT_YEAR}: FPSC, PPSC, SPSC Jobs & MCQs | PrepHub PK`,

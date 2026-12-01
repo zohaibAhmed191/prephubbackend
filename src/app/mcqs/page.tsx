@@ -4,7 +4,7 @@ import { getSubjectsServer } from '@/lib/server-api';
 import { pageMeta } from '@/lib/seo';
 import { CURRENT_YEAR } from '@/lib/site';
 
-export const revalidate = 3600;
+export const revalidate = 600;
 
 export const metadata: Metadata = pageMeta({
   title: `MCQs with Answers ${CURRENT_YEAR}: Subject-wise MCQs for FPSC, PPSC, SPSC & NTS`,

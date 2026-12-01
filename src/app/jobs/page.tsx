@@ -6,7 +6,7 @@ import { breadcrumbLd, pageMeta } from '@/lib/seo';
 import { CURRENT_YEAR, SITE_NAME, absoluteUrl } from '@/lib/site';
 import { filterByStatus } from '@/lib/jobStatus';
 
-export const revalidate = 300;
+export const revalidate = 60;
 
 export const metadata: Metadata = pageMeta({
   title: `Latest Government Jobs in Pakistan ${CURRENT_YEAR}: FPSC, PPSC, SPSC & NTS`,

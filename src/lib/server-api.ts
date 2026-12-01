@@ -23,18 +23,18 @@ async function getJson<T>(path: string, revalidate: number): Promise<T | null> {
 
 /** All published jobs (list shape, no MCQs). Cached for 5 minutes. */
 export const getJobsServer = cache(async (): Promise<Job[]> => {
-  const data = await getJson<{ jobs: Job[] }>('/jobs', 300);
+  const data = await getJson<{ jobs: Job[] }>('/jobs', 60);
   return Array.isArray(data?.jobs) ? data!.jobs : [];
 });
 
 /** One job by slug, including its MCQs. Cached for 5 minutes. */
 export const getJobServer = cache(async (slug: string): Promise<Job | null> => {
-  const data = await getJson<{ job: Job }>(`/jobs/${encodeURIComponent(slug)}`, 300);
+  const data = await getJson<{ job: Job }>(`/jobs/${encodeURIComponent(slug)}`, 60);
   return data?.job ?? null;
 });
 
 export const getSubjectsServer = cache(async (): Promise<Subject[]> => {
-  const data = await getJson<{ subjects: Subject[] }>('/subjects', 3600);
+  const data = await getJson<{ subjects: Subject[] }>('/subjects', 600);
   return Array.isArray(data?.subjects) ? data!.subjects : [];
 });
 
