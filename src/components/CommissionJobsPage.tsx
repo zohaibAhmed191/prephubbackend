@@ -83,7 +83,7 @@ export default async function CommissionJobsPage({ id }: { id: string }) {
       ]} />
 
       <nav className="ph-crumb" aria-label="Breadcrumb">
-        <div style={{ maxWidth: 1100, margin: '0 auto', display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }}>
+        <div style={{ maxWidth: '100%', margin: '0 auto', display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }}>
           <Link href="/" style={{ color: 'var(--muted)', textDecoration: 'none' }}>Home</Link>
           <ChevronRight size={13} color="var(--muted-light)" />
           <Link href="/jobs" style={{ color: 'var(--muted)', textDecoration: 'none' }}>Jobs</Link>
@@ -104,7 +104,7 @@ export default async function CommissionJobsPage({ id }: { id: string }) {
         </div>
       </div>
 
-      <div style={{ maxWidth: 1100, margin: '0 auto', padding: '32px 20px 20px' }}>
+      <div style={{ maxWidth: '95%', margin: '0 auto', padding: '32px 20px 20px' }}>
         <h2 style={{ fontSize: 22, fontWeight: 700, color: 'var(--dark)', marginBottom: 16 }}>
           Open {c.code} jobs ({active.length})
         </h2>

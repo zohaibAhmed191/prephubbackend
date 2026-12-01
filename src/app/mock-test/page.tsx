@@ -60,7 +60,7 @@ export default function MockTestPage() {
           <p style={{ fontSize: 15, color: '#94A3B8' }}>Timed exam-pattern tests with instant results and analysis</p>
         </div>
       </div>
-      <div style={{ maxWidth: 900, margin: '0 auto', padding: '40px 20px' }}>
+      <div style={{ maxWidth: '95%', margin: '0 auto', padding: '40px 20px' }}>
         <h2 style={{ fontSize: 20, fontWeight: 700, color: 'var(--dark)', marginBottom: 20 }}>Select an exam to prepare for</h2>
 
         {loading ? (

@@ -72,7 +72,7 @@ export default function McqsClient({ initialSubjects = [] }: { initialSubjects?:
         </div>
       </div>
 
-      <div style={{ maxWidth: 1100, margin: '0 auto', padding: '32px 20px' }}>
+      <div style={{ maxWidth: '95%', margin: '0 auto', padding: '32px 20px' }}>
         <p style={{ fontSize: 14, color: 'var(--muted)', marginBottom: 24 }}>
           Pick a subject to start a timed mock test drawn from every published job that needs it, not just one job posting. Log in to take a quiz, your score is saved to your profile automatically.
         </p>

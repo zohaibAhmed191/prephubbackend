@@ -36,7 +36,7 @@ export default function PrivacyPolicyPage() {
         </div>
       </div>
 
-      <div style={{ maxWidth: 1000, margin: '0 auto', padding: '48px 20px', display: 'grid', gridTemplateColumns: '220px 1fr', gap: 40 }} className="legal-layout">
+      <div style={{ maxWidth: '95%', margin: '0 auto', padding: '48px 20px', display: 'grid', gridTemplateColumns: '220px 1fr', gap: 40 }} className="legal-layout">
         <aside className="legal-toc" style={{ position: 'sticky', top: 90, alignSelf: 'start' }}>
           <p style={{ fontSize: 12, fontWeight: 700, color: 'var(--muted)', letterSpacing: '0.5px', marginBottom: 12 }}>ON THIS PAGE</p>
           {sections.map(s => (

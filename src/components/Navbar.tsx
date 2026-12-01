@@ -315,7 +315,7 @@ export default function Navbar({ onLoginOpen }: NavbarProps) {
         }
         .ph-announce.closed { max-height: 0; opacity: 0; }
         .ph-announce-inner {
-          max-width: 1280px; margin: 0 auto; padding: 8px 44px 8px 16px; position: relative;
+          width: 95%; margin: 0 auto; padding: 8px 44px 8px 16px; position: relative;
           display: flex; align-items: center; justify-content: center; gap: 8px;
           font-size: 13px; line-height: 1.3; text-align: center;
         }
@@ -336,9 +336,9 @@ export default function Navbar({ onLoginOpen }: NavbarProps) {
         .ph-sparkle { animation: phTwinkle 2.4s ease-in-out infinite; flex-shrink: 0; }
 
         /* ---------- Floating navbar ---------- */
-        .ph-header { position: sticky; top: 12px; z-index: 100; padding: 12px 16px 0; margin-bottom: 4px; }
+        .ph-header { position: sticky; top: 12px; z-index: 100; padding: 12px 0 0; margin-bottom: 4px; }
         .ph-nav {
-          max-width: 1200px; margin: 0 auto; padding: 8px 8px 8px 14px;
+          width: 95%; margin: 0 auto; padding: 8px 8px 8px 14px;
           background: rgba(255,255,255,0.78);
           backdrop-filter: saturate(160%) blur(14px); -webkit-backdrop-filter: saturate(160%) blur(14px);
           border: 1px solid rgba(226,232,240,0.9); border-radius: 999px;
@@ -482,7 +482,7 @@ export default function Navbar({ onLoginOpen }: NavbarProps) {
         @media (max-width: 768px) {
           .hidden-mobile { display: none !important; }
           .show-mobile { display: flex !important; }
-          .ph-header { top: 8px; padding: 8px 10px 0; }
+          .ph-header { top: 8px; padding: 8px 0 0; }
           .ph-nav { border-radius: 22px; padding: 6px 6px 6px 10px; }
           .ph-announce-inner { font-size: 12px; padding-right: 40px; flex-wrap: wrap; }
           .ph-announce-text { display: none; }

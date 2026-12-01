@@ -93,7 +93,7 @@ export default async function SubjectMcqsPage({ params, searchParams }: Props) {
       <JsonLd data={ld} />
 
       <nav className="ph-crumb" aria-label="Breadcrumb">
-        <div style={{ maxWidth: 1100, margin: '0 auto', display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }}>
+        <div style={{ maxWidth: '100%', margin: '0 auto', display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }}>
           <Link href="/" style={{ color: 'var(--muted)', textDecoration: 'none' }}>Home</Link>
           <ChevronRight size={13} color="var(--muted-light)" />
           <Link href="/mcqs" style={{ color: 'var(--muted)', textDecoration: 'none' }}>MCQs</Link>
@@ -116,7 +116,7 @@ export default async function SubjectMcqsPage({ params, searchParams }: Props) {
         </div>
       </div>
 
-      <div style={{ maxWidth: 900, margin: '0 auto', padding: '28px 20px 20px' }}>
+      <div style={{ maxWidth: '95%', margin: '0 auto', padding: '28px 20px 20px' }}>
         {!data ? (
           <div style={{ background: 'var(--white)', border: '1.5px solid var(--border)', borderRadius: 14, padding: 24, textAlign: 'center' }}>
             <p style={{ fontSize: 15, color: 'var(--muted)', margin: '0 0 14px' }}>Practise {subject.subject} MCQs in a timed quiz with instant results.</p>

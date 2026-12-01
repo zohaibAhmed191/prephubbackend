@@ -128,7 +128,7 @@ export default function ProfilePage() {
       <AuthModal isOpen={authOpen} onClose={() => setAuthOpen(false)} />
 
       <div className="ph-hero" style={{ background: 'linear-gradient(135deg,#0F172A,#1B4FD8)', padding: '40px 20px 80px' }}>
-        <div style={{ maxWidth: 900, margin: '0 auto', display: 'flex', alignItems: 'center', gap: 20, flexWrap: 'wrap' }}>
+        <div style={{ maxWidth: '100%', margin: '0 auto', display: 'flex', alignItems: 'center', gap: 20, flexWrap: 'wrap' }}>
           <div style={{ width: 72, height: 72, borderRadius: '50%', background: 'linear-gradient(135deg,#6366F1,#818CF8)', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '3px solid rgba(255,255,255,0.2)', flexShrink: 0 }}>
             <span style={{ color: 'white', fontSize: 26, fontWeight: 800, fontFamily: 'Sora,sans-serif' }}>{initials}</span>
           </div>
@@ -141,7 +141,7 @@ export default function ProfilePage() {
         </div>
       </div>
 
-      <div style={{ maxWidth: 900, margin: '-32px auto 0', padding: '0 20px 60px', position: 'relative', zIndex: 10 }}>
+      <div style={{ maxWidth: '95%', margin: '-32px auto 0', padding: '0 20px 60px', position: 'relative', zIndex: 10 }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(155px,1fr))', gap: 14, marginBottom: 28 }}>
           {[
             { label: 'Quizzes Taken', value: totalAttempts, icon: <Target size={18} color="#1B4FD8" />, bg: 'var(--primary-light)' },

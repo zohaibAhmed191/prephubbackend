@@ -221,7 +221,7 @@ export default function SubjectQuizPage() {
     return (
       <div style={{ minHeight: '100vh', background: 'var(--bg)', display: 'flex', flexDirection: 'column' }}>
         <div style={{ background: 'var(--white)', borderBottom: '1px solid var(--border)', padding: '12px 20px', position: 'sticky', top: 0, zIndex: 100 }}>
-          <div style={{ maxWidth: 900, margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+          <div style={{ maxWidth: '95%', margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
             <span style={{ fontFamily: 'Sora, sans-serif', fontWeight: 700, fontSize: 16, color: 'var(--primary)' }}>{subject}</span>
             <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
               <span style={{ fontSize: 14, color: 'var(--muted)' }}>{answered}/{questions.length} answered</span>
@@ -235,12 +235,12 @@ export default function SubjectQuizPage() {
               </button>
             </div>
           </div>
-          <div style={{ maxWidth: 900, margin: '8px auto 0' }}>
+          <div style={{ maxWidth: '95%', margin: '8px auto 0' }}>
             <div className="progress-bar"><div className="progress-fill" style={{ width: `${pct}%`, background: isUrgent ? '#E11D48' : undefined }} /></div>
           </div>
         </div>
 
-        <div style={{ maxWidth: 900, margin: '0 auto', padding: '24px 20px', width: '100%', display: 'flex', gap: 20, flex: 1 }} className="test-layout">
+        <div style={{ maxWidth: '95%', margin: '0 auto', padding: '24px 20px', width: '100%', display: 'flex', gap: 20, flex: 1 }} className="test-layout">
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ background: 'var(--white)', borderRadius: 14, padding: 28, border: '1.5px solid var(--border)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 18 }}>

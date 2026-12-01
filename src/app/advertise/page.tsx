@@ -49,7 +49,7 @@ export default function AdvertisePage() {
         </div>
       </div>
 
-      <div style={{ maxWidth: 900, margin: '0 auto', padding: '56px 20px' }}>
+      <div style={{ maxWidth: '95%', margin: '0 auto', padding: '56px 20px' }}>
         <section style={{ marginBottom: 48 }}>
           <h2 style={{ fontSize: 22, fontWeight: 700, color: 'var(--dark)', marginBottom: 16, fontFamily: 'Sora, sans-serif' }}>
             Who you&apos;ll reach

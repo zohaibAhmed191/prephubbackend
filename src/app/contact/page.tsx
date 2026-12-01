@@ -46,7 +46,7 @@ export default function ContactPage() {
         </div>
       </div>
 
-      <div style={{ maxWidth: 1000, margin: '0 auto', padding: '56px 20px', display: 'grid', gridTemplateColumns: '1fr 1.4fr', gap: 32 }} className="contact-layout">
+      <div style={{ maxWidth: '95%', margin: '0 auto', padding: '56px 20px', display: 'grid', gridTemplateColumns: '1fr 1.4fr', gap: 32 }} className="contact-layout">
         {/* Info column */}
         <div>
           <h2 style={{ fontSize: 18, fontWeight: 700, color: 'var(--dark)', marginBottom: 20, fontFamily: 'Sora, sans-serif' }}>

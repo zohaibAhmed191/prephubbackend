@@ -88,7 +88,7 @@ h1, h2, h3, h4, h5, h6 { font-family: 'Sora', sans-serif; line-height: 1.2; }
    Rounded page blocks (match the floating navbar)
    ========================================================= */
 .ph-crumb {
-  width: min(1200px, calc(100% - 32px));
+  width: 95%;
   margin: 14px auto 0;
   padding: 10px 20px;
   background: var(--white);
@@ -101,7 +101,7 @@ h1, h2, h3, h4, h5, h6 { font-family: 'Sora', sans-serif; line-height: 1.2; }
 .ph-crumb > div > span:last-child { overflow: hidden; text-overflow: ellipsis; }
 
 .ph-hero {
-  width: min(1200px, calc(100% - 32px));
+  width: 95%;
   margin: 16px auto 0;
   border-radius: 28px;
   position: relative;
@@ -132,7 +132,7 @@ h1, h2, h3, h4, h5, h6 { font-family: 'Sora', sans-serif; line-height: 1.2; }
 .ph-hero > div > *:nth-child(n+5) { animation-delay: 0.44s; }
 
 .ph-band {
-  width: min(1200px, calc(100% - 32px));
+  width: 95%;
   margin: 12px auto 0;
   border-radius: 22px;
   animation: phRise 0.6s 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -161,7 +161,7 @@ button:not(:disabled):active { transform: scale(0.98); }
 @keyframes phGlow { from { transform: translate3d(-4%, -3%, 0) rotate(0deg); } to { transform: translate3d(4%, 3%, 0) rotate(8deg); } }
 
 @media (max-width: 768px) {
-  .ph-crumb, .ph-hero, .ph-band { width: calc(100% - 20px); }
+  .ph-crumb, .ph-hero, .ph-band { width: 95%; }
   .ph-crumb { margin-top: 10px; padding: 9px 16px; border-radius: 16px; }
   .ph-hero { margin-top: 10px; border-radius: 20px; }
   .ph-band { border-radius: 18px; }
@@ -176,7 +176,7 @@ button:not(:disabled):active { transform: scale(0.98); }
 
 /* Rounded footer card (matches navbar + headers) */
 .ph-footer {
-  width: min(1200px, calc(100% - 32px));
+  width: 95%;
   margin: 80px auto 16px;
   border-radius: 28px;
   position: relative;
@@ -196,7 +196,7 @@ button:not(:disabled):active { transform: scale(0.98); }
   animation: phGlow 18s ease-in-out infinite alternate;
 }
 @media (max-width: 768px) {
-  .ph-footer { width: calc(100% - 20px); margin: 56px auto 10px; border-radius: 20px; }
+  .ph-footer { width: 95%; margin: 56px auto 10px; border-radius: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ph-footer::before { animation: none !important; }

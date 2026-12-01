@@ -183,7 +183,7 @@ export default function HomeClient({ initialJobs = [], initialSubjects = [] }: {
 
       {/* STATS BAR */}
       <section className="ph-band" style={{ background: 'var(--dark-2)', padding: '28px 20px' }}>
-        <div style={{ maxWidth: 1000, margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))' }}>
+        <div style={{ maxWidth: '100%', margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))' }}>
           {[
             { label: 'Active Jobs', value: jobsLoading ? null : activeJobsCount.toLocaleString(), icon: <Briefcase size={18} color="#818CF8" /> },
             { label: 'MCQs in Bank', value: '50k+', icon: <BookOpen size={18} color="#4ADE80" /> },
@@ -205,7 +205,7 @@ export default function HomeClient({ initialJobs = [], initialSubjects = [] }: {
       </section>
 
       {/* MAIN CONTENT */}
-      <div style={{ maxWidth: 1280, margin: '0 auto', padding: '64px 20px' }}>
+      <div style={{ maxWidth: '95%', margin: '0 auto', padding: '64px 20px' }}>
 
         {/* Latest Jobs */}
         <div style={{ marginBottom: 64 }}>

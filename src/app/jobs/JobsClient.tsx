@@ -93,7 +93,7 @@ export default function JobsClient({ initialJobs = [], initialQuery = '', initia
         </div>
       </div>
 
-      <div style={{ maxWidth: 1280, margin: '0 auto', padding: '32px 20px' }}>
+      <div style={{ maxWidth: '95%', margin: '0 auto', padding: '32px 20px' }}>
         <div style={{ display: 'flex', gap: 24 }} className="jobs-layout">
           {/* Sidebar Filters */}
           <div style={{ width: 240, flexShrink: 0 }} className="filters-sidebar">

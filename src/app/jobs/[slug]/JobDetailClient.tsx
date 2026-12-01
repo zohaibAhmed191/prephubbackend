@@ -111,7 +111,7 @@ export default function JobDetailClient({ slug, initialJob, related = [] }: { sl
 
       {/* Breadcrumb */}
       <div className="ph-crumb">
-        <div style={{ maxWidth: 1100, margin: '0 auto', display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ maxWidth: '100%', margin: '0 auto', display: 'flex', alignItems: 'center', gap: 8 }}>
           <Link href="/" style={{ fontSize: 13, color: 'var(--muted)', textDecoration: 'none' }}>Home</Link>
           <ChevronRight size={13} color="var(--muted-light)" />
           <Link href="/jobs" style={{ fontSize: 13, color: 'var(--muted)', textDecoration: 'none' }}>Jobs</Link>
@@ -122,7 +122,7 @@ export default function JobDetailClient({ slug, initialJob, related = [] }: { sl
 
       {/* Hero */}
       <div className="ph-hero" style={{ background: 'linear-gradient(135deg, #0F172A, #1E3A8A)', padding: '36px 20px 44px' }}>
-        <div style={{ maxWidth: 1100, margin: '0 auto' }}>
+        <div style={{ maxWidth: '100%', margin: '0 auto' }}>
           <Link href="/jobs" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'rgba(255,255,255,0.6)', fontSize: 13, textDecoration: 'none', marginBottom: 20 }}>
             <ArrowLeft size={14} /> Back to jobs
           </Link>
@@ -197,7 +197,7 @@ export default function JobDetailClient({ slug, initialJob, related = [] }: { sl
       </div>
 
       {/* Content */}
-      <div style={{ maxWidth: 1100, margin: '0 auto', padding: '28px 20px 60px', display: 'flex', gap: 24, alignItems: 'flex-start' }} className="detail-layout">
+      <div style={{ maxWidth: '95%', margin: '0 auto', padding: '28px 20px 60px', display: 'flex', gap: 24, alignItems: 'flex-start' }} className="detail-layout">
 
         {/* Main */}
         <div style={{ flex: 1, minWidth: 0 }}>
