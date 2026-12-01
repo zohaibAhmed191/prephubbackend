@@ -62,7 +62,7 @@ export default function MCQsPage() {
       <Navbar onLoginOpen={() => setAuthOpen(true)} />
       <AuthModal isOpen={authOpen} onClose={() => setAuthOpen(false)} />
 
-      <div style={{ background: 'var(--dark)', padding: '40px 20px 50px' }}>
+      <div className="ph-hero" style={{ background: 'var(--dark)', padding: '40px 20px 50px' }}>
         <div style={{ maxWidth: 800, margin: '0 auto', textAlign: 'center' }}>
           <h1 style={{ fontSize: 34, fontWeight: 800, color: 'white', marginBottom: 10, fontFamily: 'Sora, sans-serif' }}>MCQ Practice Bank</h1>
           <p style={{ fontSize: 15, color: '#94A3B8' }}>

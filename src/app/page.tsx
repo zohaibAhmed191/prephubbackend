@@ -136,7 +136,7 @@ export default function HomePage() {
       <AuthModal isOpen={authOpen} onClose={() => setAuthOpen(false)} />
 
       {/* HERO */}
-      <section className="hero-bg" style={{ padding: '80px 20px 100px', position: 'relative', overflow: 'hidden' }}>
+      <section className="hero-bg ph-hero" style={{ padding: '80px 20px 100px', position: 'relative', overflow: 'hidden' }}>
         <div style={{ position: 'absolute', top: -100, right: -100, width: 600, height: 600, borderRadius: '50%', background: 'radial-gradient(circle, rgba(99,102,241,0.15) 0%, transparent 70%)', pointerEvents: 'none' }} />
         <div style={{ maxWidth: 800, margin: '0 auto', textAlign: 'center', position: 'relative', zIndex: 1 }}>
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'rgba(255,255,255,0.1)', borderRadius: 30, padding: '6px 16px', marginBottom: 24, border: '1px solid rgba(255,255,255,0.15)' }}>
@@ -173,7 +173,7 @@ export default function HomePage() {
       </section>
 
       {/* STATS BAR */}
-      <section style={{ background: 'var(--dark-2)', padding: '28px 20px' }}>
+      <section className="ph-band" style={{ background: 'var(--dark-2)', padding: '28px 20px' }}>
         <div style={{ maxWidth: 1000, margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))' }}>
           {[
             { label: 'Active Jobs', value: jobsLoading ? null : activeJobsCount.toLocaleString(), icon: <Briefcase size={18} color="#818CF8" /> },

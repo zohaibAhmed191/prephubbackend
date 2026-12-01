@@ -53,7 +53,7 @@ export default function MockTestPage() {
     <>
       <Navbar onLoginOpen={() => setAuthOpen(true)} />
       <AuthModal isOpen={authOpen} onClose={() => setAuthOpen(false)} />
-      <div style={{ background: 'var(--dark)', padding: '44px 20px 52px' }}>
+      <div className="ph-hero" style={{ background: 'var(--dark)', padding: '44px 20px 52px' }}>
         <div style={{ maxWidth: 700, margin: '0 auto', textAlign: 'center' }}>
           <div style={{ fontSize: 40, marginBottom: 12 }}>🎯</div>
           <h1 style={{ fontSize: 34, fontWeight: 800, color: 'white', marginBottom: 10, fontFamily: 'Sora, sans-serif' }}>Mock Tests</h1>

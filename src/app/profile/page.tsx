@@ -127,7 +127,7 @@ export default function ProfilePage() {
       <Navbar onLoginOpen={() => setAuthOpen(true)} />
       <AuthModal isOpen={authOpen} onClose={() => setAuthOpen(false)} />
 
-      <div style={{ background: 'linear-gradient(135deg,#0F172A,#1B4FD8)', padding: '40px 20px 80px' }}>
+      <div className="ph-hero" style={{ background: 'linear-gradient(135deg,#0F172A,#1B4FD8)', padding: '40px 20px 80px' }}>
         <div style={{ maxWidth: 900, margin: '0 auto', display: 'flex', alignItems: 'center', gap: 20, flexWrap: 'wrap' }}>
           <div style={{ width: 72, height: 72, borderRadius: '50%', background: 'linear-gradient(135deg,#6366F1,#818CF8)', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '3px solid rgba(255,255,255,0.2)', flexShrink: 0 }}>
             <span style={{ color: 'white', fontSize: 26, fontWeight: 800, fontFamily: 'Sora,sans-serif' }}>{initials}</span>

@@ -109,7 +109,7 @@ export default function JobDetailPage() {
       <AuthModal isOpen={authOpen} onClose={() => setAuthOpen(false)} />
 
       {/* Breadcrumb */}
-      <div style={{ background: 'var(--white)', borderBottom: '1px solid var(--border)', padding: '12px 20px' }}>
+      <div className="ph-crumb">
         <div style={{ maxWidth: 1100, margin: '0 auto', display: 'flex', alignItems: 'center', gap: 8 }}>
           <Link href="/" style={{ fontSize: 13, color: 'var(--muted)', textDecoration: 'none' }}>Home</Link>
           <ChevronRight size={13} color="var(--muted-light)" />
@@ -120,7 +120,7 @@ export default function JobDetailPage() {
       </div>
 
       {/* Hero */}
-      <div style={{ background: 'linear-gradient(135deg, #0F172A, #1E3A8A)', padding: '36px 20px 44px' }}>
+      <div className="ph-hero" style={{ background: 'linear-gradient(135deg, #0F172A, #1E3A8A)', padding: '36px 20px 44px' }}>
         <div style={{ maxWidth: 1100, margin: '0 auto' }}>
           <Link href="/jobs" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'rgba(255,255,255,0.6)', fontSize: 13, textDecoration: 'none', marginBottom: 20 }}>
             <ArrowLeft size={14} /> Back to jobs

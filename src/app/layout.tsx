@@ -3,6 +3,7 @@ import Script from "next/script";
 import "./globals.css";
 import { AuthProvider } from "@/lib/auth-context";
 import { Toaster } from "react-hot-toast";
+import MotionReveal from "@/components/MotionReveal";
 
 const siteTitle = "PrepHub PK - Pakistan's #1 Government Job Preparation Platform";
 const siteDescription = "Find FPSC, PPSC, SPSC, NTS, CSS, NPF job alerts and prepare with MCQs, mock tests, and study material. Free for everyone.";
@@ -61,6 +62,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         )}
         <AuthProvider googleClientId={process.env.GOOGLE_CLIENT_ID || ''}>
           {children}
+          <MotionReveal />
           <Toaster position="top-center" toastOptions={{ duration: 4000 }} />
         </AuthProvider>
       </body>

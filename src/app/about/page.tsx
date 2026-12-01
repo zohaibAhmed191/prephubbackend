@@ -37,7 +37,7 @@ export default function AboutPage() {
       <Navbar onLoginOpen={() => setAuthOpen(true)} />
       <AuthModal isOpen={authOpen} onClose={() => setAuthOpen(false)} />
 
-      <div style={{ background: 'var(--dark)', padding: '52px 20px 60px' }}>
+      <div className="ph-hero" style={{ background: 'var(--dark)', padding: '52px 20px 60px' }}>
         <div style={{ maxWidth: 760, margin: '0 auto', textAlign: 'center' }}>
           <h1 style={{ fontSize: 36, fontWeight: 800, color: 'white', marginBottom: 14, fontFamily: 'Sora, sans-serif' }}>
             About PrepHub PK

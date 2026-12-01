@@ -75,7 +75,7 @@ function JobsContent() {
       <AuthModal isOpen={authOpen} onClose={() => setAuthOpen(false)} />
 
       {/* Page Header */}
-      <div style={{ background: 'var(--dark)', padding: '40px 20px 50px' }}>
+      <div className="ph-hero" style={{ background: 'var(--dark)', padding: '40px 20px 50px' }}>
         <div style={{ maxWidth: 900, margin: '0 auto', textAlign: 'center' }}>
           <h1 style={{ fontSize: 36, fontWeight: 800, color: 'white', marginBottom: 12, fontFamily: 'Sora, sans-serif' }}>Government Job Alerts</h1>
           <p style={{ fontSize: 16, color: '#94A3B8', marginBottom: 28 }}>
@@ -93,7 +93,7 @@ function JobsContent() {
         <div style={{ display: 'flex', gap: 24 }} className="jobs-layout">
           {/* Sidebar Filters */}
           <div style={{ width: 240, flexShrink: 0 }} className="filters-sidebar">
-            <div style={{ background: 'var(--white)', borderRadius: 14, padding: 20, border: '1.5px solid var(--border)', position: 'sticky', top: 80 }}>
+            <div style={{ background: 'var(--white)', borderRadius: 14, padding: 20, border: '1.5px solid var(--border)', position: 'sticky', top: 96 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 20 }}>
                 <SlidersHorizontal size={16} color="var(--primary)" />
                 <h3 style={{ fontSize: 15, fontWeight: 700, color: 'var(--dark)' }}>Filters</h3>
