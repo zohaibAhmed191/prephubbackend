@@ -8,7 +8,7 @@ import JobCard from '@/components/JobCard';
 import AuthModal from '@/components/AuthModal';
 import { Spinner } from '@/components/Spinner';
 import { useAuth } from '@/lib/auth-context';
-import { api, Job, Subject, RecentResult } from '@/lib/api';
+import { api, Job, Subject, RecentResult, PlatformStats } from '@/lib/api';
 import { slugify } from '@/lib/site';
 import JobStatusToggle from '@/components/JobStatusToggle';
 import { filterByStatus, isJobClosed, JobStatusFilter } from '@/lib/jobStatus';
@@ -64,12 +64,14 @@ export default function HomeClient({ initialJobs = [], initialSubjects = [] }: {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState('All');
   const [jobStatus, setJobStatus] = useState<JobStatusFilter>('active');
-  const filters = ['All', 'FPSC', 'PPSC', 'SPSC', 'ECP', 'PIMS', 'NTS', 'CSS', 'NPF'];
+  const filters = ['All', 'FPSC', 'PPSC', 'SPSC', 'ECP', 'PIMS', 'SCP', 'NTS', 'CSS', 'NPF'];
   const [jobs, setJobs] = useState<Job[]>(initialJobs);
   const [jobsLoading, setJobsLoading] = useState(initialJobs.length === 0);
   const [subjects, setSubjects] = useState<Subject[]>(initialSubjects);
   const [subjectsLoading, setSubjectsLoading] = useState(initialSubjects.length === 0);
   const [recentResults, setRecentResults] = useState<RecentResult[]>([]);
+  const [stats, setStats] = useState<PlatformStats | null>(null);
+  const [statsFailed, setStatsFailed] = useState(false);
   const [resultsLoading, setResultsLoading] = useState(true);
 
   const activeJobsCount = jobs.filter(j => !isJobClosed(j)).length;
@@ -94,6 +96,17 @@ export default function HomeClient({ initialJobs = [], initialSubjects = [] }: {
       cancelled = true;
     };
   }, [initialJobs.length]);
+
+  // Real counts from the database for the stats bar (no made-up figures).
+  useEffect(() => {
+    let cancelled = false;
+    api.getStats()
+      .then(res => { if (!cancelled) setStats(res); })
+      .catch(() => { if (!cancelled) setStatsFailed(true); });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (initialSubjects.length > 0) return;
@@ -142,7 +155,7 @@ export default function HomeClient({ initialJobs = [], initialSubjects = [] }: {
         <div style={{ maxWidth: 800, margin: '0 auto', textAlign: 'center', position: 'relative', zIndex: 1 }}>
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'rgba(255,255,255,0.1)', borderRadius: 30, padding: '6px 16px', marginBottom: 24, border: '1px solid rgba(255,255,255,0.15)' }}>
             <Zap size={14} color="#F59E0B" />
-            <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.9)', fontWeight: 500 }}>Pakistan&apos;s #1 Government Job Prep Platform</span>
+            <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.9)', fontWeight: 500 }}>Government Job Prep Platform for Pakistan</span>
           </div>
           <h1 style={{ fontSize: 'clamp(32px, 5vw, 58px)', fontWeight: 800, color: 'white', lineHeight: 1.1, marginBottom: 20, fontFamily: 'Sora, sans-serif' }}>
             <span style={{ display: 'block', fontSize: 'clamp(15px, 2vw, 19px)', fontWeight: 600, color: '#A5B4FC', letterSpacing: 0.2, marginBottom: 14, lineHeight: 1.4 }}>
@@ -186,7 +199,7 @@ export default function HomeClient({ initialJobs = [], initialSubjects = [] }: {
         <div style={{ maxWidth: '100%', margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))' }}>
           {[
             { label: 'Active Jobs', value: jobsLoading ? null : activeJobsCount.toLocaleString(), icon: <Briefcase size={18} color="#818CF8" /> },
-            { label: 'MCQs in Bank', value: '50k+', icon: <BookOpen size={18} color="#4ADE80" /> },
+            { label: 'MCQs in Bank', value: stats ? stats.totalMcqs.toLocaleString() : (statsFailed ? '—' : null), icon: <BookOpen size={18} color="#4ADE80" /> },
             { label: 'Students', value: '8k+', icon: <Users size={18} color="#FCD34D" /> },
             { label: 'Pass Rate', value: '99%', icon: <TrendingUp size={18} color="#F87171" /> },
           ].map((s, i) => (
@@ -263,7 +276,7 @@ export default function HomeClient({ initialJobs = [], initialSubjects = [] }: {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 24 }}>
             {[
               { step: '01', title: 'Job Posted', desc: 'We post FPSC, PPSC, SPSC, NTS, NPF jobs daily from official sources', icon: <Bell size={22} color="var(--primary)" />, bg: 'var(--primary-light)' },
-              { step: '02', title: 'Prep Material', desc: 'Notes auto-generated for that exact job\'s syllabus subjects', icon: <BookOpen size={22} color="#16A34A" />, bg: '#DCFCE7' },
+              { step: '02', title: 'Prep Material', desc: 'Study notes for the exact subjects in that job\'s test', icon: <BookOpen size={22} color="#16A34A" />, bg: '#DCFCE7' },
               { step: '03', title: 'Practice MCQs', desc: 'Subject-wise MCQ bank matched to required exam subjects', icon: <FileText size={22} color="#7C3AED" />, bg: '#FAF5FF' },
               { step: '04', title: 'Mock Test', desc: 'Full timed test in exact exam pattern, results saved to profile', icon: <BarChart2 size={22} color="#F59E0B" />, bg: '#FFFBEB' },
             ].map((item, i) => (

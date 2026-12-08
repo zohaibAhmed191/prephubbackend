@@ -196,7 +196,7 @@ export const stats = {
   passRate: 73,
 };
 
-export const commissions = ["All", "FPSC", "PPSC", "SPSC", "NTS", "CSS", "KPPSC", "BPSC", "NPF"];
+export const commissions = ["All", "FPSC", "PPSC", "SPSC", "ECP", "NTS", "CSS", "KPPSC", "BPSC", "PIMS", "SCP", "NPF"];
 
 export const recentResults = [
   { name: "Ahmed K.", exam: "PPSC Sub-Inspector", score: 78, date: "3 days ago" },

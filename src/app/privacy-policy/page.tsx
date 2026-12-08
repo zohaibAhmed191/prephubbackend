@@ -10,6 +10,8 @@ const sections = [
   { id: 'how-we-use-it', label: 'How we use your information' },
   { id: 'sign-in-with-google', label: 'Signing in with Google' },
   { id: 'cookies-and-storage', label: 'Cookies and local storage' },
+  { id: 'advertising', label: 'Advertising (Google AdSense)' },
+  { id: 'analytics', label: 'Analytics' },
   { id: 'sharing', label: 'How we share information' },
   { id: 'data-retention', label: 'Data retention' },
   { id: 'your-rights', label: 'Your rights and choices' },
@@ -32,7 +34,7 @@ export default function PrivacyPolicyPage() {
           <h1 style={{ fontSize: 34, fontWeight: 800, color: 'white', marginBottom: 10, fontFamily: 'Sora, sans-serif' }}>
             Privacy Policy
           </h1>
-          <p style={{ fontSize: 14, color: '#94A3B8' }}>Last updated: July 2026</p>
+          <p style={{ fontSize: 14, color: '#94A3B8' }}>Last updated: December 2026</p>
         </div>
       </div>
 
@@ -108,17 +110,70 @@ export default function PrivacyPolicyPage() {
             </h2>
             <p style={{ color: 'var(--muted)' }}>
               We use your browser&apos;s local storage to keep you signed in between visits, this is what lets you
-              close the tab and come back later without logging in again. We don&apos;t use third-party advertising
-              or tracking cookies on PrepHub PK.
+              close the tab and come back later without logging in again. Cookies are small text files stored on
+              your device. Besides our own storage, third parties such as Google may place cookies or use similar
+              technologies when you visit PrepHub PK, for advertising and analytics as described in the next two
+              sections. You can block or delete cookies in your browser settings; the site will still work, but you
+              may need to sign in again and may see less relevant ads.
+            </p>
+          </section>
+
+          <section id="advertising" style={{ marginBottom: 32 }}>
+            <h2 style={{ fontSize: 19, fontWeight: 700, color: 'var(--dark)', marginBottom: 12, fontFamily: 'Sora, sans-serif' }}>
+              5. Advertising (Google AdSense)
+            </h2>
+            <p style={{ color: 'var(--muted)', marginBottom: 12 }}>
+              PrepHub PK is free to use, and we show advertisements to cover our running costs. Ads are served by
+              Google AdSense and other third-party vendors.
+            </p>
+            <ul style={{ color: 'var(--muted)', paddingLeft: 20, marginBottom: 12 }}>
+              <li style={{ marginBottom: 8 }}>
+                Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this
+                website or other websites.
+              </li>
+              <li style={{ marginBottom: 8 }}>
+                Google&apos;s use of advertising cookies enables it and its partners to serve ads to you based on your
+                visits to PrepHub PK and/or other sites on the Internet.
+              </li>
+              <li style={{ marginBottom: 8 }}>
+                You may opt out of personalised advertising by visiting Google{' '}
+                <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--primary)', fontWeight: 600 }}>Ads Settings</a>.
+                You can also opt out of some third-party vendors&apos; use of cookies for personalised advertising at{' '}
+                <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--primary)', fontWeight: 600 }}>www.aboutads.info</a>.
+              </li>
+              <li>
+                To learn how Google uses information from sites that use its services, see{' '}
+                <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--primary)', fontWeight: 600 }}>How Google uses information from sites or apps that use our services</a>.
+              </li>
+            </ul>
+            <p style={{ color: 'var(--muted)' }}>
+              Visitors from the European Economic Area, the UK and Switzerland will be asked for consent before
+              personalised ads are shown. Advertisers never receive your account details, quiz results or contact
+              information from us, and ads are clearly separated from our study content.
+            </p>
+          </section>
+
+          <section id="analytics" style={{ marginBottom: 32 }}>
+            <h2 style={{ fontSize: 19, fontWeight: 700, color: 'var(--dark)', marginBottom: 12, fontFamily: 'Sora, sans-serif' }}>
+              6. Analytics
+            </h2>
+            <p style={{ color: 'var(--muted)' }}>
+              We use Google Tag Manager and Google Analytics to understand, in aggregate, which pages are useful and
+              how visitors find us (for example, which job pages are most visited). These tools use cookies and
+              collect information such as pages viewed, device and browser type, and approximate location. You can
+              prevent this with the{' '}
+              <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--primary)', fontWeight: 600 }}>Google Analytics opt-out browser add-on</a>.
             </p>
           </section>
 
           <section id="sharing" style={{ marginBottom: 32 }}>
             <h2 style={{ fontSize: 19, fontWeight: 700, color: 'var(--dark)', marginBottom: 12, fontFamily: 'Sora, sans-serif' }}>
-              5. How we share information
+              7. How we share information
             </h2>
             <p style={{ color: 'var(--muted)' }}>
-              We do not sell your personal information, and we don&apos;t share it with advertisers. We may share
+              We do not sell your personal information, and we don&apos;t give your account details to advertisers.
+              Advertising and analytics partners collect information directly through cookies as explained in
+              sections 5 and 6. We may share
               limited information with service providers who help us run the platform, such as our email delivery
               provider (to send verification and password reset emails) and our hosting provider, only to the extent
               needed to provide the service. We may also disclose information if required by law.
@@ -127,7 +182,7 @@ export default function PrivacyPolicyPage() {
 
           <section id="data-retention" style={{ marginBottom: 32 }}>
             <h2 style={{ fontSize: 19, fontWeight: 700, color: 'var(--dark)', marginBottom: 12, fontFamily: 'Sora, sans-serif' }}>
-              6. Data retention
+              8. Data retention
             </h2>
             <p style={{ color: 'var(--muted)' }}>
               We keep your account information for as long as your account is active. If you ask us to delete your
@@ -138,7 +193,7 @@ export default function PrivacyPolicyPage() {
 
           <section id="your-rights" style={{ marginBottom: 32 }}>
             <h2 style={{ fontSize: 19, fontWeight: 700, color: 'var(--dark)', marginBottom: 12, fontFamily: 'Sora, sans-serif' }}>
-              7. Your rights and choices
+              9. Your rights and choices
             </h2>
             <p style={{ color: 'var(--muted)', marginBottom: 12 }}>You can, at any time:</p>
             <ul style={{ color: 'var(--muted)', paddingLeft: 20, marginBottom: 12 }}>
@@ -156,7 +211,7 @@ export default function PrivacyPolicyPage() {
 
           <section id="childrens-privacy" style={{ marginBottom: 32 }}>
             <h2 style={{ fontSize: 19, fontWeight: 700, color: 'var(--dark)', marginBottom: 12, fontFamily: 'Sora, sans-serif' }}>
-              8. Children&apos;s privacy
+              10. Children&apos;s privacy
             </h2>
             <p style={{ color: 'var(--muted)' }}>
               PrepHub PK is built for people preparing for government job exams, which typically require candidates
@@ -168,7 +223,7 @@ export default function PrivacyPolicyPage() {
 
           <section id="security" style={{ marginBottom: 32 }}>
             <h2 style={{ fontSize: 19, fontWeight: 700, color: 'var(--dark)', marginBottom: 12, fontFamily: 'Sora, sans-serif' }}>
-              9. Security
+              11. Security
             </h2>
             <p style={{ color: 'var(--muted)' }}>
               Passwords are encrypted and never stored in plain text, and all traffic to PrepHub PK is encrypted in
@@ -179,7 +234,7 @@ export default function PrivacyPolicyPage() {
 
           <section id="changes" style={{ marginBottom: 32 }}>
             <h2 style={{ fontSize: 19, fontWeight: 700, color: 'var(--dark)', marginBottom: 12, fontFamily: 'Sora, sans-serif' }}>
-              10. Changes to this policy
+              12. Changes to this policy
             </h2>
             <p style={{ color: 'var(--muted)' }}>
               We may update this policy from time to time as the platform grows. If we make a material change,
@@ -190,7 +245,7 @@ export default function PrivacyPolicyPage() {
 
           <section id="contact">
             <h2 style={{ fontSize: 19, fontWeight: 700, color: 'var(--dark)', marginBottom: 12, fontFamily: 'Sora, sans-serif' }}>
-              11. Contact us
+              13. Contact us
             </h2>
             <p style={{ color: 'var(--muted)', marginBottom: 20 }}>
               Questions about this policy or how we handle your data? Reach us at{' '}

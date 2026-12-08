@@ -23,7 +23,7 @@ export default function Footer() {
               </span>
             </div>
             <p style={{ fontSize: 14, color: '#94A3B8', lineHeight: 1.7, marginBottom: 20 }}>
-              Pakistan's #1 platform for government job preparation. Find jobs, study material, and take mock tests, all in one place.
+              A free platform for government job preparation in Pakistan. Find jobs, study material, and take mock tests, all in one place.
             </p>
             {/* Social links temporarily hidden until real accounts are ready. */}
           </div>
@@ -34,7 +34,7 @@ export default function Footer() {
             {[
               { label: 'FPSC Jobs', href: '/jobs/fpsc' }, { label: 'PPSC Jobs', href: '/jobs/ppsc' },
               { label: 'SPSC Jobs', href: '/jobs/spsc' }, { label: 'KPPSC Jobs', href: '/jobs/kppsc' },
-              { label: 'BPSC Jobs', href: '/jobs/bpsc' }, { label: 'ECP Jobs', href: '/jobs/ecp' }, { label: 'PIMS Jobs', href: '/jobs/pims' },
+              { label: 'BPSC Jobs', href: '/jobs/bpsc' }, { label: 'ECP Jobs', href: '/jobs/ecp' }, { label: 'PIMS Jobs', href: '/jobs/pims' }, { label: 'Supreme Court Jobs', href: '/jobs/scp' },
               { label: 'NTS Jobs', href: '/jobs/nts' },
               { label: 'CSS Exam', href: '/jobs/css' }, { label: 'NPF Jobs', href: '/jobs/npf' },
             ].map(({ label: item, href }) => (

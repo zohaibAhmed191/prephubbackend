@@ -13,6 +13,10 @@ const siteDescription = "Latest FPSC, PPSC, SPSC, KPPSC, NTS and CSS government 
 // Google Tag Manager container ID (e.g. GTM-XXXXXXX). Set GTM_ID in Vercel's
 // environment variables. If it's not set, GTM is simply not loaded.
 const GTM_ID = process.env.GTM_ID?.trim();
+// Google AdSense publisher ID (e.g. ca-pub-1234567890123456). Set ADSENSE_CLIENT
+// in Vercel when you apply: it adds the AdSense code + account meta tag to every
+// page and fills /ads.txt. If it's not set, nothing AdSense-related is loaded.
+const ADSENSE_CLIENT = process.env.ADSENSE_CLIENT?.trim();
 
 // Note: no canonical here on purpose. A canonical in the root layout would be
 // inherited by every page that doesn't set its own and point them all at the
@@ -31,7 +35,12 @@ export const metadata: Metadata = {
   // these Vercel env vars to verify ownership (no redeploy of code needed).
   verification: {
     ...(process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : {}),
-    ...(process.env.BING_SITE_VERIFICATION ? { other: { "msvalidate.01": process.env.BING_SITE_VERIFICATION } } : {}),
+    other: {
+      ...(process.env.BING_SITE_VERIFICATION ? { "msvalidate.01": process.env.BING_SITE_VERIFICATION } : {}),
+    },
+  },
+  other: {
+    ...(ADSENSE_CLIENT ? { "google-adsense-account": ADSENSE_CLIENT } : {}),
   },
   openGraph: {
     title: siteTitle,
@@ -61,6 +70,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Script id="gtm" strategy="afterInteractive">
             {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${GTM_ID}');`}
           </Script>
+        )}
+        {ADSENSE_CLIENT && (
+          // Plain <script> (not next/script): AdSense rejects the data-nscript attribute.
+          <script
+            async
+            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`}
+            crossOrigin="anonymous"
+          />
         )}
       </head>
       <body suppressHydrationWarning>

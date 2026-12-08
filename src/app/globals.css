@@ -71,6 +71,7 @@ h1, h2, h3, h4, h5, h6 { font-family: 'Sora', sans-serif; line-height: 1.2; }
 .tag-css  { background: #FAF5FF; color: #7C3AED; }
 .tag-ecp  { background: #ECFDF5; color: #047857; }
 .tag-pims { background: #FDF2F8; color: #BE185D; }
+.tag-scp  { background: #F5F3FF; color: #5B21B6; }
 .tag-other { background: #F1F5F9; color: #475569; }
 
 .modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.65); backdrop-filter: blur(4px); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 16px; animation: fadeIn 0.2s ease; }
