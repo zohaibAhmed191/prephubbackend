@@ -37,5 +37,6 @@ export const COMMISSIONS: Record<string, { code: string; name: string; region: s
   ecp: { code: 'ECP', name: 'Election Commission of Pakistan', region: 'All provinces', site: 'https://jobs.ecp.gov.pk' },
   nts: { code: 'NTS', name: 'National Testing Service', region: 'All Pakistan' },
   css: { code: 'CSS', name: 'Central Superior Services (CSS) Exam', region: 'Federal (all Pakistan)', site: 'https://www.fpsc.gov.pk' },
+  pims: { code: 'PIMS', name: 'Pakistan Institute of Medical Sciences (PIMS) Islamabad', region: 'Islamabad (Federal)', site: 'https://www.pims.gov.pk' },
   npf: { code: 'NPF', name: 'NPF Testing and Assessment Services', region: 'All Pakistan' },
 };
