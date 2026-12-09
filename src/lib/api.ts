@@ -296,6 +296,13 @@ export const api = {
       `/email/verify/${id}/${hash}?expires=${encodeURIComponent(expires)}&signature=${encodeURIComponent(signature)}`
     ),
 
+  // Live sign-up email check (disposable provider, typo, no mail server, already registered).
+  checkEmail: (email: string) =>
+    request<{ valid: boolean; message?: string; suggestion?: string | null; registered?: boolean }>('/email/check', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    }),
+
   forgotPassword: (email: string) =>
     request<{ message: string }>('/forgot-password', { method: 'POST', body: JSON.stringify({ email }) }),
 
@@ -346,6 +353,10 @@ export const api = {
   // Real platform counts (MCQs, students, pass rate), powers the homepage
   // stats bar instead of the old hardcoded marketing numbers.
   getStats: () => request<PlatformStats>('/stats'),
+
+  // "Rate us" form on the homepage; saved to the reviews table.
+  submitReview: (data: { name: string; rating: number; message: string; website?: string }) =>
+    request<{ message: string }>('/reviews', { method: 'POST', body: JSON.stringify(data) }),
 
   // Contact Us form, emails the platform inbox directly, nothing stored.
   sendContactMessage: (data: { name: string; email: string; subject: string; message: string }) =>

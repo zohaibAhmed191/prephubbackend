@@ -5,7 +5,14 @@ import { X, Eye, EyeOff, Mail, Lock, User, Phone, MapPin, CheckCircle, AlertCirc
 import { useAuth } from '@/lib/auth-context';
 import { api, ApiError } from '@/lib/api';
 import { PROVINCES } from '@/lib/api';
-import { isValidPakistaniPhone, isLikelyDisposableEmail } from '@/lib/validation';
+import { isValidPakistaniPhone, isLikelyDisposableEmail, isValidEmailFormat, emailTypoSuggestion, nameError } from '@/lib/validation';
+
+type FieldErrors = Partial<Record<'firstName' | 'lastName' | 'email' | 'phone' | 'password' | 'loginEmail', string>>;
+
+function FieldError({ id, msg }: { id: string; msg?: string }) {
+  if (!msg) return null;
+  return <p id={id} role="alert" style={{ fontSize: 12.5, color: '#DC2626', margin: '6px 0 0', lineHeight: 1.4 }}>{msg}</p>;
+}
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -48,6 +55,11 @@ export default function AuthModal({ isOpen, onClose, defaultTab = 'login' }: Aut
   });
   const [forgotEmail, setForgotEmail] = useState('');
   const [profileForm, setProfileForm] = useState({ phone: '', province: '' });
+  // Inline validation messages and the live email check for sign-up.
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [emailSuggestion, setEmailSuggestion] = useState<string | null>(null);
+  const [emailChecking, setEmailChecking] = useState(false);
+  const lastCheckedEmail = useRef('');
 
   // Client-side cooldown after repeated wrong-password attempts. This is a
   // UX nicety, not the real defense, the server-side "throttle:login" rate
@@ -131,10 +143,61 @@ export default function AuthModal({ isOpen, onClose, defaultTab = 'login' }: Aut
 
   const resetMessages = () => { setError(null); setUnverified(false); setResendSent(false); };
 
+  const setFieldError = (key: keyof FieldErrors, msg?: string) =>
+    setFieldErrors(prev => ({ ...prev, [key]: msg }));
+
+  // Quick checks that need no server round trip.
+  const localEmailProblem = (email: string): string | null => {
+    const e = email.trim();
+    if (!e) return 'Please enter your email address.';
+    if (!isValidEmailFormat(e)) return 'Please enter a valid email address, e.g. name@gmail.com.';
+    const fix = emailTypoSuggestion(e);
+    if (fix) return `This email looks mistyped. Did you mean ${fix}?`;
+    if (isLikelyDisposableEmail(e)) return 'Please use a permanent email address. Temporary or disposable email providers are not allowed.';
+    return null;
+  };
+
+  // Runs when the sign-up email field loses focus: local checks, then the
+  // server's full check (10,000+ disposable domains, mail server, duplicates).
+  const checkRegisterEmail = async (email: string) => {
+    const e = email.trim().toLowerCase();
+    const local = localEmailProblem(e);
+    setEmailSuggestion(emailTypoSuggestion(e));
+    if (local) { setFieldError('email', local); return false; }
+    if (e === lastCheckedEmail.current) return !fieldErrors.email;
+    lastCheckedEmail.current = e;
+    setEmailChecking(true);
+    try {
+      const res = await api.checkEmail(e);
+      setFieldError('email', res.valid ? undefined : res.message);
+      setEmailSuggestion(res.suggestion ?? null);
+      return res.valid;
+    } catch {
+      setFieldError('email', undefined); // network issue: let the server decide on submit
+      return true;
+    } finally {
+      setEmailChecking(false);
+    }
+  };
+
+  const applySuggestion = () => {
+    if (!emailSuggestion) return;
+    setRegisterForm(f => ({ ...f, email: emailSuggestion }));
+    setEmailSuggestion(null);
+    setFieldError('email', undefined);
+    lastCheckedEmail.current = '';
+    void checkRegisterEmail(emailSuggestion);
+  };
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     if (loginCooldown > 0) return;
     resetMessages();
+    if (!isValidEmailFormat(loginForm.email)) {
+      setFieldError('loginEmail', 'Please enter a valid email address.');
+      return;
+    }
+    setFieldError('loginEmail', undefined);
     setLoading(true);
     try {
       await login(loginForm.email, loginForm.password);
@@ -186,12 +249,16 @@ export default function AuthModal({ isOpen, onClose, defaultTab = 'login' }: Aut
     e.preventDefault();
     resetMessages();
 
-    if (isLikelyDisposableEmail(registerForm.email)) {
-      toast.error('Please use a permanent email address. Temporary or disposable providers are not allowed.', { id: 'auth-toast' });
-      return;
-    }
-    if (!isValidPakistaniPhone(registerForm.phone)) {
-      toast.error('Enter a valid Pakistani mobile number, e.g. 03XXXXXXXXX or +923XXXXXXXXX.', { id: 'auth-toast' });
+    const errs: FieldErrors = {
+      firstName: nameError(registerForm.firstName, 'first name') ?? undefined,
+      lastName: nameError(registerForm.lastName, 'last name') ?? undefined,
+      email: localEmailProblem(registerForm.email) ?? undefined,
+      phone: isValidPakistaniPhone(registerForm.phone) ? undefined : 'Enter a valid Pakistani mobile number, e.g. 03XXXXXXXXX or +923XXXXXXXXX.',
+    };
+    setFieldErrors(errs);
+    const firstLocal = Object.values(errs).find(Boolean);
+    if (firstLocal) {
+      toast.error(firstLocal, { id: 'auth-toast' });
       return;
     }
 
@@ -209,6 +276,13 @@ export default function AuthModal({ isOpen, onClose, defaultTab = 'login' }: Aut
       setSuccess(true);
     } catch (err) {
       setLoading(false);
+      if (err instanceof ApiError && err.errors) {
+        // Show the server's messages under the matching fields.
+        const map: Record<string, keyof FieldErrors> = { first_name: 'firstName', last_name: 'lastName', email: 'email', phone: 'phone', password: 'password' };
+        const next: FieldErrors = {};
+        Object.entries(err.errors).forEach(([k, v]) => { if (map[k] && v[0]) next[map[k]] = v[0]; });
+        setFieldErrors(next);
+      }
       toast.error(err instanceof Error ? err.message : 'Registration failed.', { id: 'auth-toast' });
     }
   };
@@ -440,12 +514,16 @@ export default function AuthModal({ isOpen, onClose, defaultTab = 'login' }: Aut
                     <Mail size={16} style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: 'var(--muted-light)' }} />
                     <input
                       type="email" required value={loginForm.email}
-                      onChange={e => setLoginForm({ ...loginForm, email: e.target.value })}
+                      onChange={e => { setLoginForm({ ...loginForm, email: e.target.value }); setFieldError('loginEmail', undefined); }}
                       placeholder="you@example.com"
                       className="input-field"
-                      style={{ paddingLeft: 42 }}
+                      style={{ paddingLeft: 42, ...(fieldErrors.loginEmail ? { borderColor: '#DC2626' } : {}) }}
+                      aria-invalid={!!fieldErrors.loginEmail}
+                      aria-describedby={fieldErrors.loginEmail ? 'err-login-email' : undefined}
+                      autoComplete="email"
                     />
                   </div>
+                  <FieldError id="err-login-email" msg={fieldErrors.loginEmail} />
                 </div>
                 <div style={{ marginBottom: 8 }}>
                   <label style={{ display: 'block', fontSize: 13, fontWeight: 500, color: 'var(--dark)', marginBottom: 6 }}>Password</label>
@@ -517,17 +595,23 @@ export default function AuthModal({ isOpen, onClose, defaultTab = 'login' }: Aut
                     <div style={{ position: 'relative' }}>
                       <User size={16} style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: 'var(--muted-light)' }} />
                       <input type="text" required value={registerForm.firstName}
-                        onChange={e => setRegisterForm({ ...registerForm, firstName: e.target.value })}
-                        placeholder="Muhammad"
-                        className="input-field" style={{ paddingLeft: 42 }} />
+                        onChange={e => { setRegisterForm({ ...registerForm, firstName: e.target.value }); if (fieldErrors.firstName) setFieldError('firstName', undefined); }}
+                        onBlur={e => setFieldError('firstName', e.target.value ? nameError(e.target.value, 'first name') ?? undefined : undefined)}
+                        placeholder="Muhammad" maxLength={50} autoComplete="given-name"
+                        aria-invalid={!!fieldErrors.firstName} aria-describedby={fieldErrors.firstName ? 'err-first' : undefined}
+                        className="input-field" style={{ paddingLeft: 42, ...(fieldErrors.firstName ? { borderColor: '#DC2626' } : {}) }} />
                     </div>
+                    <FieldError id="err-first" msg={fieldErrors.firstName} />
                   </div>
                   <div style={{ flex: 1 }}>
                     <label style={{ display: 'block', fontSize: 13, fontWeight: 500, color: 'var(--dark)', marginBottom: 6 }}>Last name</label>
                     <input type="text" required value={registerForm.lastName}
-                      onChange={e => setRegisterForm({ ...registerForm, lastName: e.target.value })}
-                      placeholder="Ahmed"
-                      className="input-field" />
+                      onChange={e => { setRegisterForm({ ...registerForm, lastName: e.target.value }); if (fieldErrors.lastName) setFieldError('lastName', undefined); }}
+                      onBlur={e => setFieldError('lastName', e.target.value ? nameError(e.target.value, 'last name') ?? undefined : undefined)}
+                      placeholder="Ahmed" maxLength={50} autoComplete="family-name"
+                      aria-invalid={!!fieldErrors.lastName} aria-describedby={fieldErrors.lastName ? 'err-last' : undefined}
+                      className="input-field" style={fieldErrors.lastName ? { borderColor: '#DC2626' } : undefined} />
+                    <FieldError id="err-last" msg={fieldErrors.lastName} />
                   </div>
                 </div>
                 <div style={{ marginBottom: 14 }}>
@@ -535,20 +619,36 @@ export default function AuthModal({ isOpen, onClose, defaultTab = 'login' }: Aut
                   <div style={{ position: 'relative' }}>
                     <Mail size={16} style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: 'var(--muted-light)' }} />
                     <input type="email" required value={registerForm.email}
-                      onChange={e => setRegisterForm({ ...registerForm, email: e.target.value })}
-                      placeholder="you@example.com"
-                      className="input-field" style={{ paddingLeft: 42 }} />
+                      onChange={e => { setRegisterForm({ ...registerForm, email: e.target.value }); if (fieldErrors.email) setFieldError('email', undefined); setEmailSuggestion(null); }}
+                      onBlur={e => { if (e.target.value.trim()) void checkRegisterEmail(e.target.value); }}
+                      placeholder="you@example.com" autoComplete="email" maxLength={254}
+                      aria-invalid={!!fieldErrors.email} aria-describedby={fieldErrors.email ? 'err-email' : undefined}
+                      className="input-field" style={{ paddingLeft: 42, paddingRight: emailChecking ? 40 : undefined, ...(fieldErrors.email ? { borderColor: '#DC2626' } : {}) }} />
+                    {emailChecking && (
+                      <span style={{ position: 'absolute', right: 14, top: '50%', transform: 'translateY(-50%)', color: 'var(--muted-light)', display: 'flex' }} aria-label="Checking email">
+                        <Spinner size={15} />
+                      </span>
+                    )}
                   </div>
+                  <FieldError id="err-email" msg={fieldErrors.email} />
+                  {emailSuggestion && (
+                    <button type="button" onClick={applySuggestion} style={{ marginTop: 6, background: 'var(--primary-light)', border: '1px solid #D6E1FF', color: 'var(--primary)', fontSize: 12.5, fontWeight: 600, padding: '5px 10px', borderRadius: 8, cursor: 'pointer' }}>
+                      Use {emailSuggestion}
+                    </button>
+                  )}
                 </div>
                 <div style={{ marginBottom: 14 }}>
                   <label style={{ display: 'block', fontSize: 13, fontWeight: 500, color: 'var(--dark)', marginBottom: 6 }}>Phone number</label>
                   <div style={{ position: 'relative' }}>
                     <Phone size={16} style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: 'var(--muted-light)' }} />
                     <input type="tel" required value={registerForm.phone}
-                      onChange={e => setRegisterForm({ ...registerForm, phone: e.target.value })}
-                      placeholder="03XX-XXXXXXX"
-                      className="input-field" style={{ paddingLeft: 42 }} />
+                      onChange={e => { setRegisterForm({ ...registerForm, phone: e.target.value }); if (fieldErrors.phone) setFieldError('phone', undefined); }}
+                      onBlur={e => setFieldError('phone', e.target.value && !isValidPakistaniPhone(e.target.value) ? 'Enter a valid Pakistani mobile number, e.g. 03XXXXXXXXX or +923XXXXXXXXX.' : undefined)}
+                      placeholder="03XX-XXXXXXX" autoComplete="tel" inputMode="tel" maxLength={20}
+                      aria-invalid={!!fieldErrors.phone} aria-describedby={fieldErrors.phone ? 'err-phone' : undefined}
+                      className="input-field" style={{ paddingLeft: 42, ...(fieldErrors.phone ? { borderColor: '#DC2626' } : {}) }} />
                   </div>
+                  <FieldError id="err-phone" msg={fieldErrors.phone} />
                 </div>
                 <div style={{ marginBottom: 14 }}>
                   <label style={{ display: 'block', fontSize: 13, fontWeight: 500, color: 'var(--dark)', marginBottom: 6 }}>Province</label>
@@ -567,9 +667,10 @@ export default function AuthModal({ isOpen, onClose, defaultTab = 'login' }: Aut
                   <div style={{ position: 'relative' }}>
                     <Lock size={16} style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: 'var(--muted-light)' }} />
                     <input type={showPassword ? 'text' : 'password'} required minLength={8} value={registerForm.password}
-                      onChange={e => setRegisterForm({ ...registerForm, password: e.target.value })}
-                      placeholder="Min 8 characters, upper & lower case, a number"
-                      className="input-field" style={{ paddingLeft: 42, paddingRight: 44 }} />
+                      onChange={e => { setRegisterForm({ ...registerForm, password: e.target.value }); if (fieldErrors.password) setFieldError('password', undefined); }}
+                      placeholder="Min 8 characters, upper & lower case, a number" autoComplete="new-password"
+                      aria-invalid={!!fieldErrors.password} aria-describedby={fieldErrors.password ? 'err-password' : undefined}
+                      className="input-field" style={{ paddingLeft: 42, paddingRight: 44, ...(fieldErrors.password ? { borderColor: '#DC2626' } : {}) }} />
                     <button type="button" onClick={() => setShowPassword(!showPassword)} style={{
                       position: 'absolute', right: 14, top: '50%', transform: 'translateY(-50%)',
                       background: 'none', border: 'none', cursor: 'pointer', color: 'var(--muted)',
@@ -577,6 +678,7 @@ export default function AuthModal({ isOpen, onClose, defaultTab = 'login' }: Aut
                       {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                     </button>
                   </div>
+                  <FieldError id="err-password" msg={fieldErrors.password} />
                 </div>
                 <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, cursor: 'pointer', marginBottom: 20 }}>
                   <input type="checkbox" required checked={registerForm.agree}

@@ -12,6 +12,7 @@ import { api, Job, Subject, RecentResult, PlatformStats } from '@/lib/api';
 import { slugify } from '@/lib/site';
 import JobStatusToggle from '@/components/JobStatusToggle';
 import TypingTest from '@/components/TypingTest';
+import ReviewForm from '@/components/ReviewForm';
 import { filterByStatus, isJobClosed, JobStatusFilter } from '@/lib/jobStatus';
 import { Search, ArrowRight, BookOpen, FileText, BarChart2, Bell, Users, TrendingUp, CheckCircle, Star, ChevronRight, Briefcase, Zap, Sparkles, Keyboard } from 'lucide-react';
 
@@ -430,6 +431,11 @@ export default function HomeClient({ initialJobs = [], initialSubjects = [] }: {
             </Link>
           </div>
         </div>
+      </div>
+
+      {/* Rate us / feedback form, just above the footer */}
+      <div style={{ maxWidth: '95%', margin: '0 auto', padding: '0 20px' }}>
+        <ReviewForm />
       </div>
 
       <Footer />

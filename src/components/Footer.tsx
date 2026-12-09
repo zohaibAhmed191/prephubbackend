@@ -1,6 +1,5 @@
 'use client';
 import Link from 'next/link';
-import { Award } from 'lucide-react';
 
 
 export default function Footer() {
@@ -11,15 +10,21 @@ export default function Footer() {
           {/* Brand */}
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
-              <div style={{
-                width: 36, height: 36, borderRadius: 9,
-                background: 'linear-gradient(135deg, #1B4FD8, #6366F1)',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-              }}>
-                <Award size={18} color="white" />
-              </div>
-              <span style={{ fontFamily: 'Sora, sans-serif', fontWeight: 700, fontSize: 18 }}>
-                Prep<span style={{ color: '#6366F1' }}>Hub</span> PK
+              {/* Same brand mark as the navbar logo */}
+              <svg width={38} height={38} viewBox="0 0 56 56" aria-hidden="true" style={{ flexShrink: 0 }}>
+                <defs>
+                  <linearGradient id="phMarkGradFooter" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor="#1B4FD8" />
+                    <stop offset="100%" stopColor="#6366F1" />
+                  </linearGradient>
+                </defs>
+                <rect width="56" height="56" rx="15" fill="url(#phMarkGradFooter)" />
+                <path d="M14 30 L24 40 L42 18" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M35 17 L43 17 L43 25" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <span style={{ fontFamily: 'Sora, sans-serif', fontWeight: 700, fontSize: 19, letterSpacing: '-0.3px', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                <span>Prep<span style={{ color: '#818CF8' }}>Hub</span></span>
+                <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: '1px', color: '#C7D2FE', background: 'rgba(99,102,241,0.18)', border: '1px solid rgba(129,140,248,0.35)', borderRadius: 999, padding: '2px 7px' }}>PK</span>
               </span>
             </div>
             <p style={{ fontSize: 14, color: '#94A3B8', lineHeight: 1.7, marginBottom: 20 }}>

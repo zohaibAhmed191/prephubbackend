@@ -12,7 +12,7 @@ export default function Image() {
       <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: 72, background: 'linear-gradient(135deg, #0F172A 0%, #1E3A8A 100%)', color: 'white', fontFamily: 'sans-serif' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
           <div style={{ width: 84, height: 84, borderRadius: 22, background: 'linear-gradient(135deg, #1B4FD8, #6366F1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <svg width="56" height="56" viewBox="0 0 56 56"><path d="M14 30 L24 40 L42 18" fill="none" stroke="white" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            <svg width="56" height="56" viewBox="0 0 56 56"><path d="M14 30 L24 40 L42 18" fill="none" stroke="white" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" /><path d="M35 17 L43 17 L43 25" fill="none" stroke="white" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </div>
           <div style={{ display: 'flex', fontSize: 44, fontWeight: 800 }}>PrepHub<span style={{ color: '#A5B4FC' }}>PK</span></div>
         </div>
