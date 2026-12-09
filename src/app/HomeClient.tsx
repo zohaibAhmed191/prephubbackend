@@ -11,8 +11,9 @@ import { useAuth } from '@/lib/auth-context';
 import { api, Job, Subject, RecentResult, PlatformStats } from '@/lib/api';
 import { slugify } from '@/lib/site';
 import JobStatusToggle from '@/components/JobStatusToggle';
+import TypingTest from '@/components/TypingTest';
 import { filterByStatus, isJobClosed, JobStatusFilter } from '@/lib/jobStatus';
-import { Search, ArrowRight, BookOpen, FileText, BarChart2, Bell, Users, TrendingUp, CheckCircle, Star, ChevronRight, Briefcase, Zap, Sparkles } from 'lucide-react';
+import { Search, ArrowRight, BookOpen, FileText, BarChart2, Bell, Users, TrendingUp, CheckCircle, Star, ChevronRight, Briefcase, Zap, Sparkles, Keyboard } from 'lucide-react';
 
 // "3 days ago" style label for the recent results feed.
 function timeAgo(iso: string): string {
@@ -289,6 +290,31 @@ export default function HomeClient({ initialJobs = [], initialSubjects = [] }: {
             ))}
           </div>
         </div>
+
+        {/* Typing test */}
+        <section className="ph-tt-home" style={{ marginBottom: 64 }} aria-labelledby="home-typing-title">
+          <div className="ph-tt-home-copy">
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'var(--primary-light)', color: 'var(--primary)', fontSize: 12, fontWeight: 700, padding: '5px 12px', borderRadius: 999, marginBottom: 14 }}>
+              <Keyboard size={14} /> New: Typing Test
+            </span>
+            <h2 id="home-typing-title" style={{ fontSize: 26, fontWeight: 700, color: 'var(--dark)', marginBottom: 10 }}>Check your typing speed for clerk jobs</h2>
+            <p style={{ fontSize: 15, color: 'var(--muted)', lineHeight: 1.7, marginBottom: 16 }}>
+              LDC, UDC, Assistant and Stenotypist posts include a typing skill test. Take a quick test here and see
+              your speed and accuracy against common targets of 30 and 40 WPM.
+            </p>
+            <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 20px', display: 'grid', gap: 8, fontSize: 14, color: 'var(--dark-3)' }}>
+              <li style={{ display: 'flex', gap: 8, alignItems: 'center' }}><CheckCircle size={16} color="#16A34A" /> Live WPM, accuracy and errors</li>
+              <li style={{ display: 'flex', gap: 8, alignItems: 'center' }}><CheckCircle size={16} color="#16A34A" /> English and Urdu, 1 to 10 minutes</li>
+              <li style={{ display: 'flex', gap: 8, alignItems: 'center' }}><CheckCircle size={16} color="#16A34A" /> Free, no account needed</li>
+            </ul>
+            <Link href="/typing-test" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--primary)', fontWeight: 700, fontSize: 15, textDecoration: 'none' }}>
+              Open full typing test <ArrowRight size={16} />
+            </Link>
+          </div>
+          <div className="ph-tt-home-test">
+            <TypingTest compact />
+          </div>
+        </section>
 
         {/* Subjects */}
         <div style={{ marginBottom: 64 }}>

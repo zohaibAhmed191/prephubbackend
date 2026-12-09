@@ -204,3 +204,7 @@ button:not(:disabled):active { transform: scale(0.98); }
 @media (prefers-reduced-motion: reduce) {
   .ph-footer::before { animation: none !important; }
 }
+
+/* Homepage typing test section */
+.ph-tt-home{display:grid;grid-template-columns:minmax(260px,1fr) 2fr;gap:32px;align-items:center}
+@media(max-width:960px){.ph-tt-home{grid-template-columns:1fr;gap:20px}}

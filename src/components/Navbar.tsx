@@ -2,7 +2,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Search, X, User, ChevronDown, BookOpen, Briefcase, BarChart2, LogOut, Sparkles, ArrowRight } from 'lucide-react';
+import { Search, X, User, ChevronDown, BookOpen, Briefcase, BarChart2, LogOut, Sparkles, ArrowRight, Keyboard } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
 
 interface NavbarProps {
@@ -66,6 +66,7 @@ export default function Navbar({ onLoginOpen }: NavbarProps) {
     { label: 'Jobs', href: '/jobs', icon: <Briefcase size={16} /> },
     { label: 'MCQs', href: '/mcqs', icon: <BookOpen size={16} /> },
     { label: 'Mock Tests', href: '/mock-test', icon: <BarChart2 size={16} /> },
+    { label: 'Typing Test', href: '/typing-test', icon: <Keyboard size={16} /> },
   ];
   const activeHref = navLinks.find(l => pathname === l.href || pathname.startsWith(l.href + '/'))?.href ?? null;
 

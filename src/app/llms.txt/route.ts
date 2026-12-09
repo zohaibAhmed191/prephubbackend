@@ -26,6 +26,7 @@ export async function GET() {
     `- [All government jobs in Pakistan](${SITE_URL}/jobs): every open job, filterable by commission and province`,
     `- [Subject-wise MCQs with answers](${SITE_URL}/mcqs)`,
     `- [Mock tests](${SITE_URL}/mock-test)`,
+    `- [Free typing test in English and Urdu for LDC, UDC and Stenotypist jobs](${SITE_URL}/typing-test)`,
     `- [About PrepHub PK](${SITE_URL}/about)`,
     '',
     '## Jobs by commission',

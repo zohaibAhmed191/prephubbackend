@@ -1,6 +1,7 @@
 'use client';
 import { createContext, useContext, useEffect, useState, useCallback, ReactNode } from 'react';
-import { api, getToken, setToken, User, ApiError } from './api';
+import toast from 'react-hot-toast';
+import { api, getToken, setToken, User, ApiError, SESSION_ENDED_EVENT } from './api';
 
 interface AuthContextValue {
   user: User | null;
@@ -34,6 +35,44 @@ export function AuthProvider({ children, googleClientId = '' }: { children: Reac
       .catch(() => setToken(null))
       .finally(() => setLoading(false));
   }, []);
+
+  // Single-session enforcement (frontend side). The backend deletes all other
+  // tokens when the account signs in somewhere else; here we notice that and
+  // sign this device out with a clear message instead of failing silently.
+  useEffect(() => {
+    const onEnded = () => {
+      setUser(prev => {
+        if (prev) {
+          toast.error('You have been signed out because your account was signed in on another device.', {
+            id: 'session-ended',
+            duration: 7000,
+          });
+        }
+        return null;
+      });
+    };
+    window.addEventListener(SESSION_ENDED_EVENT, onEnded);
+    return () => window.removeEventListener(SESSION_ENDED_EVENT, onEnded);
+  }, []);
+
+  // Check the session when the tab becomes active again and every 2 minutes,
+  // so an idle device is signed out soon after the account logs in elsewhere.
+  useEffect(() => {
+    if (!user) return;
+    const check = () => {
+      if (document.visibilityState === 'visible' && getToken()) {
+        api.me().catch(() => { /* a 401 fires SESSION_ENDED_EVENT */ });
+      }
+    };
+    const timer = window.setInterval(check, 120000);
+    document.addEventListener('visibilitychange', check);
+    window.addEventListener('focus', check);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', check);
+      window.removeEventListener('focus', check);
+    };
+  }, [user]);
 
   const login = useCallback(async (email: string, password: string) => {
     const res = await api.login({ email, password });

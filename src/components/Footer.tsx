@@ -54,7 +54,7 @@ export default function Footer() {
           <div>
             <h4 style={{ fontSize: 14, fontWeight: 600, marginBottom: 16, color: 'white' }}>Preparation</h4>
             {[
-              { label: 'All MCQs', href: '/mcqs' }, { label: 'Mock Tests', href: '/mock-test' },
+              { label: 'All MCQs', href: '/mcqs' }, { label: 'Mock Tests', href: '/mock-test' }, { label: 'Typing Test', href: '/typing-test' },
               { label: 'English MCQs', href: '/mcqs/english' }, { label: 'General Knowledge MCQs', href: '/mcqs/general-knowledge' },
               { label: 'Current Affairs MCQs', href: '/mcqs/current-affairs' }, { label: 'Islamic Studies MCQs', href: '/mcqs/islamic-studies' },
               { label: 'Everyday Science MCQs', href: '/mcqs/everyday-science' }, { label: 'Computer MCQs', href: '/mcqs/computer-science' },

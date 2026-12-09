@@ -10,6 +10,11 @@ export function getToken(): string | null {
   return localStorage.getItem(TOKEN_KEY);
 }
 
+// Fired when the backend rejects our saved token (HTTP 401). The usual cause
+// is that the same account signed in on another device, which ends every
+// other session (one active login per account). AuthProvider listens for it.
+export const SESSION_ENDED_EVENT = 'ph:session-ended';
+
 export function setToken(token: string | null) {
   if (typeof window === 'undefined') return;
   if (token) localStorage.setItem(TOKEN_KEY, token);
@@ -233,6 +238,11 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     body = await res.json();
   } catch {
     // no JSON body
+  }
+
+  if (res.status === 401 && token) {
+    setToken(null);
+    if (typeof window !== 'undefined') window.dispatchEvent(new Event(SESSION_ENDED_EVENT));
   }
 
   if (!res.ok) {
