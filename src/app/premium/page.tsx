@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import toast from 'react-hot-toast';
 import {
-  Crown, CheckCircle, Copy, Upload, Clock, XCircle, ShieldCheck, Smartphone, FileImage, X, ArrowRight, LogIn, Download, QrCode,
+  Crown, CheckCircle, Copy, Upload, Clock, XCircle, ShieldCheck, Smartphone, FileImage, X, ArrowRight, LogIn, QrCode,
 } from 'lucide-react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
@@ -23,26 +23,19 @@ const FEATURES = [
 const FAQ = [
   { q: 'How long does activation take?', a: 'We check every payment by hand, usually within a few hours (always within 24 hours). You get an email as soon as your Premium is active.' },
   { q: 'Will it renew automatically?', a: 'No. Nothing is charged automatically. When your month ends, you can pay again from this page. If you renew early, the new month is added after your current end date, so you never lose days.' },
-  { q: 'Where do I find the transaction ID?', a: 'It is on the success screen and in the confirmation SMS of your app. Easypaisa and JazzCash call it "Transaction ID" or "TID"; bank apps may call it "Reference no.", "STAN" or "Raast ID".' },
-  { q: 'How do I scan the QR if I am on my phone?', a: 'Tap "Save QR to phone" to save the code to your gallery. Then open your banking app, Easypaisa or JazzCash, choose Scan QR, and pick the saved picture from your gallery.' },
   { q: 'Can I share my account?', a: 'Each subscription is for one person. Your account can only be signed in on one device at a time; signing in on a new device signs out the old one.' },
-  { q: 'What if my payment is not approved?', a: 'We email you the reason (for example a wrong transaction ID or an unclear screenshot). Fix it and submit again. If the money left your account, contact us with the receipt and we will sort it out.' },
+  { q: 'What if my payment is not approved?', a: 'We email you the reason (for example a name that does not match or an unclear screenshot). Fix it and submit again. If the money left your account, contact us with the receipt and we will sort it out.' },
 ];
 
 const MAX_MB = 5;
 const ACCEPT = ['image/jpeg', 'image/png', 'image/webp'];
 
-type Errors = Partial<Record<'transaction_id' | 'sender_name' | 'sender_number' | 'screenshot', string>>;
+type Errors = Partial<Record<'sender_name' | 'screenshot', string>>;
 
 function fmtDate(iso: string | null | undefined, withTime = false) {
   if (!iso) return '';
   const d = new Date(iso);
   return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', ...(withTime ? { hour: 'numeric', minute: '2-digit' } : {}) });
-}
-
-function normalisePhone(raw: string): string | null {
-  const digits = raw.replace(/\D/g, '').replace(/^(0092|92)/, '0');
-  return /^03\d{9}$/.test(digits) ? digits : null;
 }
 
 export default function PremiumPage() {
@@ -51,9 +44,7 @@ export default function PremiumPage() {
   const [info, setInfo] = useState<SubscriptionInfo | null>(null);
   const [loadError, setLoadError] = useState('');
   const [method, setMethod] = useState<PaymentMethod | null>(null);
-  const [txn, setTxn] = useState('');
   const [senderName, setSenderName] = useState('');
-  const [senderNumber, setSenderNumber] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [drag, setDrag] = useState(false);
@@ -123,11 +114,7 @@ export default function PremiumPage() {
 
   const validate = (): Errors => {
     const e: Errors = {};
-    const t = txn.trim();
-    if (!t) e.transaction_id = method === 'raast' ? 'Enter the transaction or reference ID from your receipt.' : 'Enter the transaction ID from your receipt.';
-    else if (!/^[A-Za-z0-9-]{6,35}$/.test(t)) e.transaction_id = 'The transaction ID should be 6 to 35 letters or numbers.';
-    if (senderName.trim().length < 3) e.sender_name = 'Enter the name on the account you paid from.';
-    if (!normalisePhone(senderNumber)) e.sender_number = method === 'raast' ? 'Enter your mobile number, e.g. 03XXXXXXXXX.' : 'Enter the mobile number you paid from, e.g. 03XXXXXXXXX.';
+    if (senderName.trim().length < 3) e.sender_name = 'Enter the name of the account you paid from.';
     if (!file) e.screenshot = 'Upload a screenshot of the payment receipt.';
     return e;
   };
@@ -143,13 +130,11 @@ export default function PremiumPage() {
     try {
       const res = await api.submitPayment({
         method,
-        transaction_id: txn.trim().toUpperCase(),
         sender_name: senderName.trim(),
-        sender_number: normalisePhone(senderNumber) as string,
         screenshot: file as File,
       });
       toast.success('Payment submitted. We will activate your Premium shortly.', { duration: 6000 });
-      setTxn(''); setSenderName(''); setSenderNumber(''); clearFile();
+      setSenderName(''); clearFile();
       setInfo(prev => prev ? { ...prev, payments: [res.payment, ...prev.payments] } : prev);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
@@ -224,7 +209,7 @@ export default function PremiumPage() {
               <div className="ph-status wait" role="status">
                 <Clock size={22} style={{ flexShrink: 0 }} />
                 <div>
-                  <strong>We are checking your payment.</strong> You sent Rs {pending.amount.toLocaleString()} via {pending.methodLabel} (transaction ID {pending.transactionId}) on {fmtDate(pending.submittedAt, true)}.
+                  <strong>We are checking your payment.</strong> You submitted it via {pending.methodLabel} on {fmtDate(pending.submittedAt, true)}.
                   <br />We will email you as soon as it is approved, usually within a few hours.
                 </div>
               </div>
@@ -233,7 +218,7 @@ export default function PremiumPage() {
               <div className="ph-status bad" role="alert">
                 <XCircle size={22} style={{ flexShrink: 0 }} />
                 <div>
-                  <strong>We could not verify your last payment</strong> (transaction ID {lastRejected.transactionId}).
+                  <strong>We could not verify your last payment</strong> (submitted on {fmtDate(lastRejected.submittedAt)}).
                   {lastRejected.note && <><br />Reason: {lastRejected.note}</>}
                   <br />Please check the details and submit again below.
                 </div>
@@ -282,7 +267,8 @@ export default function PremiumPage() {
                         <div className="ph-qr-img">
                           {qr && qr.method === method
                             // eslint-disable-next-line @next/next/no-img-element
-                            ? <img src={qr.url} alt={`QR code to pay PrepHub PK by ${account.bank || account.label}`} />
+                            ? <img src={qr.url} alt={`QR code to pay PrepHub PK by ${account.bank || account.label}`}
+                                draggable={false} onContextMenu={e => e.preventDefault()} onDragStart={e => e.preventDefault()} />
                             : <Spinner size={22} />}
                         </div>
                         <div className="ph-qr-info">
@@ -295,9 +281,6 @@ export default function PremiumPage() {
                             </p>
                           )}
                           <p className="ph-qr-amount">Amount: <strong>Rs {price}</strong></p>
-                          {qr && qr.method === method && (
-                            <a href={qr.url} download={`prephub-${method}-qr.png`} className="ph-qr-save"><Download size={14} /> Save QR to phone</a>
-                          )}
                         </div>
                       </div>
                     ) : account && method && (
@@ -313,7 +296,7 @@ export default function PremiumPage() {
                     <p style={{ fontSize: 13, color: 'var(--muted)', margin: '10px 0 22px', display: 'flex', gap: 6, alignItems: 'flex-start' }}>
                       <Smartphone size={15} style={{ flexShrink: 0, marginTop: 2 }} />
                       {account?.qr ? (
-                        <span>Open any banking app, Easypaisa or JazzCash and choose <strong style={{ color: 'var(--dark)' }}>Scan QR</strong> (or Raast). Pay exactly <strong style={{ color: 'var(--dark)' }}>Rs {price}</strong> and take a screenshot of the success screen. <strong style={{ color: 'var(--dark)' }}>On your phone?</strong> Tap &quot;Save QR to phone&quot;, then in your app choose &quot;Scan from gallery&quot;.</span>
+                        <span>Open any banking app, Easypaisa or JazzCash and choose <strong style={{ color: 'var(--dark)' }}>Scan QR</strong> (or Raast). Pay exactly <strong style={{ color: 'var(--dark)' }}>Rs {price}</strong> and take a screenshot of the success screen.</span>
                       ) : (
                         <span>Open your {account?.label ?? 'wallet'} app, choose &quot;Send Money&quot; to the number above, enter exactly <strong style={{ color: 'var(--dark)' }}>Rs {price}</strong>, and take a screenshot of the success screen.</span>
                       )}
@@ -326,27 +309,11 @@ export default function PremiumPage() {
                     </div>
 
                     <div className="ph-field">
-                      <label htmlFor="txn">{method === 'raast' ? 'Transaction / reference ID' : 'Transaction ID (TID)'}</label>
-                      <input id="txn" type="text" value={txn} maxLength={35} autoComplete="off" placeholder="e.g. 012345678901"
-                        className={errors.transaction_id ? 'invalid' : ''} aria-invalid={!!errors.transaction_id}
-                        onChange={e => { setTxn(e.target.value); setErrors(x => ({ ...x, transaction_id: undefined })); }} />
-                      {errors.transaction_id ? <p className="err">{errors.transaction_id}</p> : <p className="hint">{method === 'raast' ? 'Shown on your bank app receipt (also called STAN, reference or Raast ID).' : 'Shown on the receipt and in the confirmation SMS.'}</p>}
-                    </div>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '0 14px' }}>
-                      <div className="ph-field">
-                        <label htmlFor="sname">Account holder name</label>
-                        <input id="sname" type="text" value={senderName} maxLength={100} autoComplete="name" placeholder="Name on your account"
-                          className={errors.sender_name ? 'invalid' : ''} aria-invalid={!!errors.sender_name}
-                          onChange={e => { setSenderName(e.target.value); setErrors(x => ({ ...x, sender_name: undefined })); }} />
-                        {errors.sender_name && <p className="err">{errors.sender_name}</p>}
-                      </div>
-                      <div className="ph-field">
-                        <label htmlFor="snum">{method === 'raast' ? 'Your mobile number' : 'Number you paid from'}</label>
-                        <input id="snum" type="tel" inputMode="tel" value={senderNumber} maxLength={20} autoComplete="tel" placeholder="03XXXXXXXXX"
-                          className={errors.sender_number ? 'invalid' : ''} aria-invalid={!!errors.sender_number}
-                          onChange={e => { setSenderNumber(e.target.value); setErrors(x => ({ ...x, sender_number: undefined })); }} />
-                        {errors.sender_number && <p className="err">{errors.sender_number}</p>}
-                      </div>
+                      <label htmlFor="sname">Account holder name</label>
+                      <input id="sname" type="text" value={senderName} maxLength={100} autoComplete="name" placeholder="Name on the account you paid from"
+                        className={errors.sender_name ? 'invalid' : ''} aria-invalid={!!errors.sender_name}
+                        onChange={e => { setSenderName(e.target.value); setErrors(x => ({ ...x, sender_name: undefined })); }} />
+                      {errors.sender_name ? <p className="err">{errors.sender_name}</p> : <p className="hint">The name shown on your payment receipt.</p>}
                     </div>
 
                     <div className="ph-field">
@@ -391,14 +358,13 @@ export default function PremiumPage() {
                 <h2 style={{ marginBottom: 12 }}>Your payments</h2>
                 <div style={{ overflowX: 'auto' }}>
                   <table className="ph-history">
-                    <thead><tr><th>Date</th><th>Method</th><th>Amount</th><th>Transaction ID</th><th>Status</th></tr></thead>
+                    <thead><tr><th>Date</th><th>Method</th><th>Amount</th><th>Status</th></tr></thead>
                     <tbody>
                       {info.payments.map(p => (
                         <tr key={p.id}>
                           <td style={{ whiteSpace: 'nowrap' }}>{fmtDate(p.submittedAt)}</td>
                           <td>{p.methodLabel}</td>
                           <td style={{ whiteSpace: 'nowrap' }}>Rs {p.amount.toLocaleString()}</td>
-                          <td style={{ fontFamily: 'monospace' }}>{p.transactionId}</td>
                           <td>
                             <span className={`ph-pill-status ${p.status}`}>{p.status === 'pending' ? 'Under review' : p.status}</span>
                             {p.status === 'approved' && p.periodEnd && <span style={{ fontSize: 12, color: 'var(--muted)', marginLeft: 6 }}>until {fmtDate(p.periodEnd)}</span>}

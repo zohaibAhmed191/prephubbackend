@@ -34,7 +34,9 @@ export function AuthProvider({ children, googleClientId = '' }: { children: Reac
     api
       .me()
       .then(res => setUser(res.user))
-      .catch(() => setToken(null))
+      // Only a 401 (handled in request()) means the login is invalid. A network
+      // blip or server error must not sign the user out.
+      .catch(() => { /* keep the token; a 401 already cleared it */ })
       .finally(() => setLoading(false));
   }, []);
 

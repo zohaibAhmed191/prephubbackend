@@ -74,7 +74,6 @@ export interface PaymentRecord {
   methodLabel: string;
   amount: number;
   months: number;
-  transactionId: string;
   status: 'pending' | 'approved' | 'rejected';
   note: string | null;
   submittedAt: string | null;
@@ -426,12 +425,10 @@ export const api = {
   getSubscription: () => request<SubscriptionInfo>('/subscription'),
 
   // Premium: upload an Easypaisa / JazzCash payment screenshot for review.
-  submitPayment: (data: { method: PaymentMethod; transaction_id: string; sender_name: string; sender_number: string; screenshot: File }) => {
+  submitPayment: (data: { method: PaymentMethod; sender_name: string; screenshot: File }) => {
     const form = new FormData();
     form.append('method', data.method);
-    form.append('transaction_id', data.transaction_id);
     form.append('sender_name', data.sender_name);
-    form.append('sender_number', data.sender_number);
     form.append('screenshot', data.screenshot);
     return request<{ message: string; payment: PaymentRecord }>('/subscription/payments', { method: 'POST', body: form });
   },
