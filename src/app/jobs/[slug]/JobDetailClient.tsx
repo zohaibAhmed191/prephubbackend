@@ -570,7 +570,11 @@ export default function JobDetailClient({ slug, initialJob, related = [] }: { sl
       <Footer />
       <style>{`
         @media(max-width:768px){
-          .detail-layout { flex-direction: column !important; }
+          /* Phones/tablets: line the content up exactly with the header card
+             above it (same 95% width, no extra side padding) and stretch every
+             section to that width so nothing pokes out on the right. */
+          .detail-layout { flex-direction: column !important; align-items: stretch !important; padding: 20px 0 48px !important; gap: 20px !important; }
+          .detail-layout > * { width: 100% !important; min-width: 0 !important; }
           .detail-sidebar { width: 100% !important; }
           .resp-2col { grid-template-columns: 1fr !important; }
         }
