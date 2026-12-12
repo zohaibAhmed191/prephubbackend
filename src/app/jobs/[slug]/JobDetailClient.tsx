@@ -4,10 +4,11 @@ import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import AuthModal from '@/components/AuthModal';
+import Paywall from '@/components/Paywall';
 import PageLoader from '@/components/Spinner';
 import toast from 'react-hot-toast';
 import { sampleMCQs } from '@/lib/data';
-import { api, Job, Material } from '@/lib/api';
+import { api, isPremium, Job, Material } from '@/lib/api';
 import { daysLeft as getDaysLeft } from '@/lib/jobStatus';
 import { formatDate } from '@/lib/formatDate';
 import { slugify } from '@/lib/site';
@@ -15,7 +16,7 @@ import { useAuth } from '@/lib/auth-context';
 import {
   ArrowLeft, MapPin, Users, Calendar, Clock, BookOpen,
   FileText, BarChart2, ChevronRight, CheckCircle, ExternalLink,
-  Bookmark, Share2, AlertCircle
+  Bookmark, Share2, AlertCircle, Lock, Crown
 } from 'lucide-react';
 
 // Rendered by the server page (./page.tsx) with the job already loaded, so
@@ -28,6 +29,17 @@ export default function JobDetailClient({ slug, initialJob, related = [] }: { sl
   const [authOpen, setAuthOpen] = useState(false);
   const { user, loading: authLoading } = useAuth();
   const [activeTab, setActiveTab] = useState<'overview' | 'prep' | 'mcqs'>('overview');
+  const premium = isPremium(user);
+  // Full notes are loaded separately for subscribers (the public job data only lists them).
+  const [premiumMaterials, setPremiumMaterials] = useState<Material[] | null>(null);
+  useEffect(() => {
+    if (activeTab !== 'prep' || !premium || premiumMaterials !== null) return;
+    let cancelled = false;
+    api.getJobMaterials(slug)
+      .then(res => { if (!cancelled) setPremiumMaterials(res.materials); })
+      .catch(() => { if (!cancelled) setPremiumMaterials([]); });
+    return () => { cancelled = true; };
+  }, [activeTab, premium, premiumMaterials, slug]);
   const [bookmarked, setBookmarked] = useState(false);
   const [job, setJob] = useState<Job | null>(initialJob ?? null);
   const [loading, setLoading] = useState(!initialJob);
@@ -310,7 +322,7 @@ export default function JobDetailClient({ slug, initialJob, related = [] }: { sl
                     Preparation material for the <strong style={{ color: 'var(--dark)' }}>{job.title}</strong> exam syllabus.
                   </p>
                   {job.subjects.map((subject, i) => {
-                    const subjectMaterials = (job.materials || []).filter(m => m.subject === subject);
+                    const subjectMaterials = ((premium && premiumMaterials) || job.materials || []).filter(m => m.subject === subject);
                     const hasAny = subjectMaterials.length > 0;
                     const types: { key: Material['type']; label: string }[] = [
                       { key: 'topic_notes', label: 'Topic Notes' },
@@ -342,6 +354,16 @@ export default function JobDetailClient({ slug, initialJob, related = [] }: { sl
                                 </div>
                               );
                             }
+                            if (material.locked && !(premium && premiumMaterials)) {
+                              return (
+                                <div key={key} className="ph-locked-row">
+                                  <BookOpen size={13} color="var(--primary)" /> {label}{material.title ? `: ${material.title}` : ''}
+                                  {premium
+                                    ? <span className="lock" style={{ background: 'var(--primary-light)', color: 'var(--primary)' }}>Loading...</span>
+                                    : <span className="lock"><Lock size={11} /> Premium</span>}
+                                </div>
+                              );
+                            }
                             return (
                               <div key={key} style={{ padding: '12px 14px', borderRadius: 8, border: '1.5px solid var(--border)', background: 'var(--white)' }}>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: material.content ? 8 : 0 }}>
@@ -367,8 +389,14 @@ export default function JobDetailClient({ slug, initialJob, related = [] }: { sl
                       </div>
                     );
                   })}
+                  {/* Free users: the notes are premium. */}
+                  {!authLoading && !premium && (job.materials || []).length > 0 && (
+                    <div style={{ marginTop: 18 }}>
+                      <Paywall title="Unlock the full prep notes" message={`Read all topic notes, key points and past questions for ${job.title}, plus every MCQ and unlimited mock tests.`} onLogin={() => setAuthOpen(true)} />
+                    </div>
+                  )}
                   {/* Logged out: invite to sign up. Logged in: point to the mock test instead. */}
-                  {!authLoading && !user && (
+                  {!authLoading && !user && !(job.materials || []).length && (
                     <button onClick={() => setAuthOpen(true)} style={{
                       width: '100%', marginTop: 8, padding: '13px', borderRadius: 10,
                       background: 'var(--primary)', border: 'none', color: 'white',
@@ -377,7 +405,7 @@ export default function JobDetailClient({ slug, initialJob, related = [] }: { sl
                       Sign up free to save your progress
                     </button>
                   )}
-                  {!authLoading && user && hasMcqs && (
+                  {!authLoading && premium && hasMcqs && (
                     <Link href={`/jobs/${job.slug}/quiz`} style={{
                       display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
                       width: '100%', marginTop: 8, padding: '13px', borderRadius: 10,
@@ -436,10 +464,17 @@ export default function JobDetailClient({ slug, initialJob, related = [] }: { sl
                       </div>
                     </div>
                   ))}
+                  {!premium && !authLoading && (
+                    <div style={{ marginTop: 18 }}>
+                      <Paywall title={`Unlock all ${job.mcqCount.toLocaleString()} MCQs`} message={`These are free samples. Subscribe to practise every ${job.title} MCQ in timed mock tests, with answers and explanations.`} onLogin={() => setAuthOpen(true)} />
+                    </div>
+                  )}
+                  {premium && (
                   <Link href={`/jobs/${job.slug}/quiz`} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 8, padding: '13px', borderRadius: 10, background: 'var(--primary)', color: 'white', fontSize: 14, fontWeight: 600, textDecoration: 'none' }}>
                     Practice all {job.mcqCount} MCQs <ChevronRight size={16} />
                   </Link>
-                  {job.mcqCount > 0 && job.subjects.length > 1 && (
+                  )}
+                  {premium && job.mcqCount > 0 && job.subjects.length > 1 && (
                     <div style={{ marginTop: 16 }}>
                       <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--muted)', marginBottom: 10 }}>Or practise one subject at a time:</p>
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
@@ -468,7 +503,7 @@ export default function JobDetailClient({ slug, initialJob, related = [] }: { sl
             <h2 style={{ fontSize: 16, fontWeight: 700, marginBottom: 8, fontFamily: 'Sora, sans-serif' }}>Start Preparing Now</h2>
             {hasMcqs ? (
               <>
-                <p style={{ fontSize: 13, opacity: 0.85, marginBottom: 16, lineHeight: 1.5 }}>Take a full mock test for this exact exam and track your progress.</p>
+                <p style={{ fontSize: 13, opacity: 0.85, marginBottom: 16, lineHeight: 1.5 }}>Take a full mock test for this exact exam and track your progress.{!premium && <> <Crown size={12} style={{ verticalAlign: '-1px' }} /> Premium</>}</p>
                 <Link href={`/jobs/${job.slug}/quiz`} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, background: 'white', color: 'var(--primary)', padding: '11px', borderRadius: 9, fontWeight: 700, fontSize: 14, textDecoration: 'none' }}>
                   Take Mock Test <ChevronRight size={15} />
                 </Link>

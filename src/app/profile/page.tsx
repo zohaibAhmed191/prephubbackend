@@ -7,7 +7,7 @@ import AuthModal from '@/components/AuthModal';
 import PageLoader, { Spinner } from '@/components/Spinner';
 import { useAuth } from '@/lib/auth-context';
 import { api, QuizAttemptSummary, QuizAttemptDetail, PROVINCES } from '@/lib/api';
-import { BarChart2, Award, Briefcase, Clock, TrendingUp, Target, Lock, ChevronRight, LogIn, Calendar } from 'lucide-react';
+import { BarChart2, Award, Briefcase, Clock, TrendingUp, Target, Lock, ChevronRight, LogIn, Calendar, Crown } from 'lucide-react';
 
 export default function ProfilePage() {
   const { user, loading: authLoading } = useAuth();
@@ -138,6 +138,15 @@ export default function ProfilePage() {
               {user?.email}{provinceLabel ? ` · ${provinceLabel}` : ''}
             </p>
           </div>
+          {user?.subscription?.active ? (
+            <Link href="/premium" className="ph-premium-chip" title="Manage Premium">
+              <Crown size={15} /> Premium until {new Date(user.subscription.expiresAt as string).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+            </Link>
+          ) : (
+            <Link href="/premium" className="ph-premium-chip">
+              <Crown size={15} /> Go Premium · Rs 499/month
+            </Link>
+          )}
         </div>
       </div>
 

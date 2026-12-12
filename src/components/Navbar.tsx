@@ -2,7 +2,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Search, X, User, ChevronDown, BookOpen, Briefcase, BarChart2, LogOut, Sparkles, ArrowRight, Keyboard } from 'lucide-react';
+import { Search, X, User, ChevronDown, BookOpen, Briefcase, BarChart2, LogOut, Sparkles, ArrowRight, Keyboard, Crown } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
 
 interface NavbarProps {
@@ -56,6 +56,7 @@ export default function Navbar({ onLoginOpen }: NavbarProps) {
   const router = useRouter();
   const pathname = usePathname() || '/';
   const isLoggedIn = !!user;
+  const premiumActive = !!user?.subscription?.active;
 
   const displayName = user?.first_name || user?.name?.split(' ')[0] || 'Account';
   const initials = user
@@ -165,10 +166,23 @@ export default function Navbar({ onLoginOpen }: NavbarProps) {
                 <Search size={17} />
               </button>
 
+              {isLoggedIn && !premiumActive && (
+                <Link href="/premium" className="ph-premium-chip hidden-mobile" style={{ padding: '7px 12px' }}>
+                  <Crown size={14} /> Go Premium
+                </Link>
+              )}
+
               {isLoggedIn ? (
                 <div className="hidden-mobile" style={{ position: 'relative' }}>
                   <button className="ph-profile" onClick={e => { e.stopPropagation(); setProfileOpen(!profileOpen); }} aria-expanded={profileOpen}>
-                    <span className="ph-avatar">{initials}</span>
+                    <span className="ph-avatar" style={{ position: 'relative' }}>
+                      {initials}
+                      {premiumActive && (
+                        <span title="Premium member" style={{ position: 'absolute', right: -4, bottom: -4, width: 16, height: 16, borderRadius: '50%', background: '#FBBF24', color: '#78350F', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '2px solid #fff' }}>
+                          <Crown size={8} />
+                        </span>
+                      )}
+                    </span>
                     <span style={{ fontSize: 14, fontWeight: 500, color: 'var(--dark)' }}>{displayName}</span>
                     <ChevronDown size={14} color="var(--muted)" className={`ph-chevron${profileOpen ? ' up' : ''}`} />
                   </button>
@@ -178,6 +192,7 @@ export default function Navbar({ onLoginOpen }: NavbarProps) {
                       {[
                         { icon: <User size={15} />, label: 'My Profile', href: '/profile' },
                         { icon: <BarChart2 size={15} />, label: 'My Results', href: '/profile#results' },
+                        { icon: <Crown size={15} />, label: premiumActive ? `Premium · ${user?.subscription?.daysLeft ?? 0} days left` : 'Go Premium', href: '/premium' },
                       ].map(item => (
                         <Link key={item.label} href={item.href} className="ph-dd-item" onClick={() => setProfileOpen(false)}>
                           <span style={{ color: 'var(--muted)', display: 'flex' }}>{item.icon}</span>
@@ -251,6 +266,7 @@ export default function Navbar({ onLoginOpen }: NavbarProps) {
                   {[
                     { icon: <User size={16} />, label: 'My Profile', href: '/profile' },
                     { icon: <BarChart2 size={16} />, label: 'My Results', href: '/profile#results' },
+                    { icon: <Crown size={16} />, label: premiumActive ? `Premium · ${user?.subscription?.daysLeft ?? 0} days left` : 'Go Premium', href: '/premium' },
                   ].map(item => (
                     <Link key={item.label} href={item.href} className="ph-m-link" onClick={() => setMenuOpen(false)}>
                       <span style={{ color: 'var(--muted)', display: 'flex' }}>{item.icon}</span>

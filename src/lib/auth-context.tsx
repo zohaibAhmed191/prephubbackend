@@ -12,6 +12,8 @@ interface AuthContextValue {
   logout: () => Promise<void>;
   completeProfile: (data: { first_name?: string; last_name?: string; phone: string; province: string }) => Promise<void>;
   resendVerification: (email: string) => Promise<void>;
+  /** Re-read the user from the API (e.g. after a payment is approved). */
+  refreshUser: () => Promise<User | null>;
   googleClientId: string;
 }
 
@@ -111,8 +113,19 @@ export function AuthProvider({ children, googleClientId = '' }: { children: Reac
     await api.resendVerification(email);
   }, []);
 
+  const refreshUser = useCallback(async () => {
+    if (!getToken()) return null;
+    try {
+      const res = await api.me();
+      setUser(res.user);
+      return res.user;
+    } catch {
+      return null;
+    }
+  }, []);
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, loginWithGoogle, logout, completeProfile, resendVerification, googleClientId }}>
+    <AuthContext.Provider value={{ user, loading, login, register, loginWithGoogle, logout, completeProfile, resendVerification, refreshUser, googleClientId }}>
       {children}
     </AuthContext.Provider>
   );

@@ -39,5 +39,6 @@ export const COMMISSIONS: Record<string, { code: string; name: string; region: s
   css: { code: 'CSS', name: 'Central Superior Services (CSS) Exam', region: 'Federal (all Pakistan)', site: 'https://www.fpsc.gov.pk' },
   pims: { code: 'PIMS', name: 'Pakistan Institute of Medical Sciences (PIMS) Islamabad', region: 'Islamabad (Federal)', site: 'https://www.pims.gov.pk' },
   scp: { code: 'SCP', name: 'Supreme Court of Pakistan', region: 'Islamabad, Lahore, Karachi & all provinces', site: 'https://www.supremecourt.gov.pk' },
+  fbr: { code: 'FBR', name: 'Federal Board of Revenue (FBR)', region: 'All Pakistan (regional quotas)', site: 'https://www.fbr.gov.pk' },
   npf: { code: 'NPF', name: 'NPF Testing and Assessment Services', region: 'All Pakistan' },
 };

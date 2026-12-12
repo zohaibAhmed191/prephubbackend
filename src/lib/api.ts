@@ -46,6 +46,55 @@ export interface User {
   provider: string;
   email_verified_at: string | null;
   profile_complete: boolean;
+  subscription?: SubscriptionStatus;
+}
+
+export interface SubscriptionStatus {
+  active: boolean;
+  expiresAt: string | null;
+  daysLeft: number;
+}
+
+export type PaymentMethod = 'easypaisa' | 'jazzcash' | 'raast';
+
+export interface PaymentAccount {
+  label: string;
+  /** May be empty when only a QR code is shown. */
+  number: string;
+  title: string;
+  bank?: string;
+  /** True when a QR code can be loaded with api.getPaymentQr(). */
+  qr?: boolean;
+  qrVersion?: number | null;
+}
+
+export interface PaymentRecord {
+  id: number;
+  method: PaymentMethod;
+  methodLabel: string;
+  amount: number;
+  months: number;
+  transactionId: string;
+  status: 'pending' | 'approved' | 'rejected';
+  note: string | null;
+  submittedAt: string | null;
+  reviewedAt: string | null;
+  periodEnd: string | null;
+}
+
+export interface SubscriptionInfo {
+  plan: { price: number; months: number; currency: string };
+  accounts: Partial<Record<PaymentMethod, PaymentAccount>>;
+  subscription: SubscriptionStatus;
+  payments: PaymentRecord[];
+}
+
+/** Subscription price shown before the API answers (kept in sync with the backend). */
+export const PREMIUM_PRICE = 499;
+
+/** True when the user is logged in with an active subscription. */
+export function isPremium(user: User | null | undefined): boolean {
+  return !!user?.subscription?.active;
 }
 
 export interface Mcq {
@@ -75,6 +124,8 @@ export interface Material {
   fileUrl: string | null;
   fileName: string | null;
   fileSize: number | null;
+  /** True on the public job page: content and file link are premium only. */
+  locked?: boolean;
 }
 
 export interface Job {
@@ -204,14 +255,21 @@ export class ApiError extends Error {
   errors?: Record<string, string[]>;
   unverified?: boolean;
   retryAfter?: number;
+  subscriptionRequired?: boolean;
 
-  constructor(message: string, status: number, errors?: Record<string, string[]>, unverified?: boolean, retryAfter?: number) {
+  constructor(message: string, status: number, errors?: Record<string, string[]>, unverified?: boolean, retryAfter?: number, subscriptionRequired?: boolean) {
     super(message);
     this.status = status;
     this.errors = errors;
     this.unverified = unverified;
     this.retryAfter = retryAfter;
+    this.subscriptionRequired = subscriptionRequired;
   }
+}
+
+/** The backend answered "subscribe first" (HTTP 402 or subscription_required). */
+export function isPremiumRequired(err: unknown): boolean {
+  return err instanceof ApiError && (err.status === 402 || !!err.subscriptionRequired);
 }
 
 function formatWait(seconds: number): string {
@@ -224,9 +282,11 @@ function formatWait(seconds: number): string {
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const token = getToken();
+  const isForm = typeof FormData !== 'undefined' && options.body instanceof FormData;
   const headers: Record<string, string> = {
     Accept: 'application/json',
-    'Content-Type': 'application/json',
+    // FormData sets its own multipart Content-Type (with the boundary).
+    ...(isForm ? {} : { 'Content-Type': 'application/json' }),
     ...(options.headers as Record<string, string> | undefined),
   };
   if (token) headers.Authorization = `Bearer ${token}`;
@@ -246,7 +306,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   }
 
   if (!res.ok) {
-    const b = (body as { message?: string; errors?: Record<string, string[]>; unverified?: boolean }) || {};
+    const b = (body as { message?: string; errors?: Record<string, string[]>; unverified?: boolean; subscription_required?: boolean }) || {};
     let message = b.message || 'Something went wrong. Please try again.';
     let retryAfter: number | undefined;
 
@@ -265,7 +325,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
       }
     }
 
-    throw new ApiError(message, res.status, b.errors, b.unverified, retryAfter);
+    throw new ApiError(message, res.status, b.errors, b.unverified, retryAfter, b.subscription_required);
   }
 
   return body as T;
@@ -361,6 +421,39 @@ export const api = {
   // Contact Us form, emails the platform inbox directly, nothing stored.
   sendContactMessage: (data: { name: string; email: string; subject: string; message: string }) =>
     request<{ message: string }>('/contact', { method: 'POST', body: JSON.stringify(data) }),
+
+  // Premium: subscription status, payment accounts and payment history.
+  getSubscription: () => request<SubscriptionInfo>('/subscription'),
+
+  // Premium: upload an Easypaisa / JazzCash payment screenshot for review.
+  submitPayment: (data: { method: PaymentMethod; transaction_id: string; sender_name: string; sender_number: string; screenshot: File }) => {
+    const form = new FormData();
+    form.append('method', data.method);
+    form.append('transaction_id', data.transaction_id);
+    form.append('sender_name', data.sender_name);
+    form.append('sender_number', data.sender_number);
+    form.append('screenshot', data.screenshot);
+    return request<{ message: string; payment: PaymentRecord }>('/subscription/payments', { method: 'POST', body: form });
+  },
+
+  // Premium: the QR code for a payment method, as an object URL (needs the login token).
+  getPaymentQr: async (method: PaymentMethod, version?: number | null): Promise<string> => {
+    const token = getToken();
+    const res = await fetch(`${API_URL}/subscription/qr/${method}${version ? `?v=${version}` : ''}`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+    if (!res.ok) throw new ApiError('Could not load the QR code.', res.status);
+    return URL.createObjectURL(await res.blob());
+  },
+
+  // Premium: full prep notes and downloads for a job.
+  getJobMaterials: (slug: string) => request<{ materials: Material[] }>(`/jobs/${encodeURIComponent(slug)}/materials`),
+
+  // Subject MCQ list; page 1 is public, later pages need Premium.
+  getSubjectMcqs: (subject: string, page: number) =>
+    request<{ subject: string; page: number; lastPage: number; perPage: number; total: number; mcqs: Pick<Mcq, 'id' | 'question' | 'options' | 'correct' | 'explanation'>[] }>(
+      `/subjects/${encodeURIComponent(subject)}/mcqs?page=${page}`
+    ),
 
   startSubjectQuiz: (subject: string) => request<SubjectQuizStart>(`/subjects/${encodeURIComponent(subject)}/quiz/start`),
 

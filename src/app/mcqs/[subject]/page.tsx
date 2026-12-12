@@ -1,10 +1,10 @@
 import Link from 'next/link';
-import type { CSSProperties } from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ChevronRight, CheckCircle } from 'lucide-react';
 import SiteChrome from '@/components/SiteChrome';
 import JsonLd from '@/components/JsonLd';
+import SubjectMcqsPremium, { Pager, SubjectPremiumNote } from '@/components/SubjectMcqsPremium';
 import { getJobsServer, getSubjectMcqsServer, getSubjectsServer } from '@/lib/server-api';
 import { CURRENT_YEAR, SITE_NAME, absoluteUrl, slugify } from '@/lib/site';
 import { breadcrumbLd, pageMeta } from '@/lib/seo';
@@ -36,14 +36,15 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const subject = await resolve(slug);
   if (!subject) return { title: { absolute: `MCQs Not Found | ${SITE_NAME}` }, robots: { index: false } };
 
-  const data = await getSubjectMcqsServer(subject.subject, page);
+  // Only page 1 is public; later pages are Premium and not indexed.
+  const data = page === 1 ? await getSubjectMcqsServer(subject.subject, 1) : null;
   const suffix = page > 1 ? ` (Page ${page})` : '';
   return pageMeta({
     title: `${subject.subject} MCQs with Answers ${CURRENT_YEAR}${suffix}`,
     description: `Practise ${subject.mcqCount.toLocaleString()}+ ${subject.subject} MCQs with correct answers and explanations for FPSC, PPSC, SPSC, NTS and CSS tests. Free, updated ${CURRENT_YEAR}.`.slice(0, 160),
     path: `/mcqs/${slug}${page > 1 ? `?page=${page}` : ''}`,
     // Until the backend MCQ endpoint is live there is no question content here.
-    noindex: !data,
+    noindex: page > 1 || !data,
   });
 }
 
@@ -53,8 +54,10 @@ export default async function SubjectMcqsPage({ params, searchParams }: Props) {
   const subject = await resolve(slug);
   if (!subject) notFound();
 
-  const data = await getSubjectMcqsServer(subject.subject, page);
-  if (page > 1 && !data) notFound();
+  // Page 1 is rendered here for everyone (and Google); pages 2+ load in the
+  // browser for Premium members only (SubjectMcqsPremium).
+  const data = page === 1 ? await getSubjectMcqsServer(subject.subject, 1) : null;
+  if (page > 1 && page > Math.ceil(subject.mcqCount / 20) + 1) notFound();
 
   const quizHref = `/subjects/${encodeURIComponent(subject.subject)}/quiz`;
   const jobsUsing = (await getJobsServer())
@@ -117,7 +120,9 @@ export default async function SubjectMcqsPage({ params, searchParams }: Props) {
       </div>
 
       <div style={{ maxWidth: '95%', margin: '0 auto', padding: '28px 20px 20px' }}>
-        {!data ? (
+        {page > 1 ? (
+          <SubjectMcqsPremium subject={subject.subject} slug={slug} page={page} quizHref={quizHref} />
+        ) : !data ? (
           <div style={{ background: 'var(--white)', border: '1.5px solid var(--border)', borderRadius: 14, padding: 24, textAlign: 'center' }}>
             <p style={{ fontSize: 15, color: 'var(--muted)', margin: '0 0 14px' }}>Practise {subject.subject} MCQs in a timed quiz with instant results.</p>
             <Link href={quizHref} style={{ color: 'var(--primary)', fontWeight: 600 }}>Start the {subject.subject} quiz →</Link>
@@ -148,20 +153,8 @@ export default async function SubjectMcqsPage({ params, searchParams }: Props) {
           </ol>
         )}
 
-        {data && data.lastPage > 1 && (
-          <nav aria-label="Pages" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center', marginTop: 28 }}>
-            {page > 1 && <Link rel="prev" href={`/mcqs/${slug}${page - 1 > 1 ? `?page=${page - 1}` : ''}`} style={pagerStyle(false)}>← Previous</Link>}
-            {Array.from({ length: data.lastPage }, (_, i) => i + 1)
-              .filter(n => n === 1 || n === data.lastPage || Math.abs(n - page) <= 2)
-              .map((n, i, arr) => (
-                <span key={n} style={{ display: 'contents' }}>
-                  {i > 0 && n - arr[i - 1] > 1 && <span style={{ alignSelf: 'center', color: 'var(--muted)' }}>…</span>}
-                  <Link href={`/mcqs/${slug}${n > 1 ? `?page=${n}` : ''}`} aria-current={n === page ? 'page' : undefined} style={pagerStyle(n === page)}>{n}</Link>
-                </span>
-              ))}
-            {page < data.lastPage && <Link rel="next" href={`/mcqs/${slug}?page=${page + 1}`} style={pagerStyle(false)}>Next →</Link>}
-          </nav>
-        )}
+        {data && <Pager slug={slug} page={1} lastPage={data.lastPage} />}
+        {data && <SubjectPremiumNote subject={subject.subject} total={data.total} />}
 
         {jobsUsing.length > 0 && (
           <section style={{ marginTop: 40 }}>
@@ -182,11 +175,3 @@ export default async function SubjectMcqsPage({ params, searchParams }: Props) {
   );
 }
 
-function pagerStyle(active: boolean): CSSProperties {
-  return {
-    minWidth: 40, padding: '8px 14px', borderRadius: 10, textAlign: 'center', textDecoration: 'none', fontSize: 14, fontWeight: 600,
-    border: `1.5px solid ${active ? 'var(--primary)' : 'var(--border)'}`,
-    background: active ? 'var(--primary)' : 'var(--white)',
-    color: active ? 'white' : 'var(--dark)',
-  };
-}

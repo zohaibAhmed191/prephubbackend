@@ -5,12 +5,13 @@ import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import AuthModal from '@/components/AuthModal';
+import Paywall from '@/components/Paywall';
 import PageLoader, { Spinner } from '@/components/Spinner';
 import { useAuth } from '@/lib/auth-context';
-import { api, QuizQuestion, QuizAttemptDetail } from '@/lib/api';
+import { api, isPremiumRequired, QuizQuestion, QuizAttemptDetail } from '@/lib/api';
 import { Clock, CheckCircle, XCircle, RotateCcw, ChevronRight, AlertTriangle, Trophy, LogIn } from 'lucide-react';
 
-type Phase = 'loading' | 'login-required' | 'intro' | 'test' | 'result' | 'error';
+type Phase = 'loading' | 'login-required' | 'intro' | 'test' | 'result' | 'error' | 'premium';
 
 export default function JobQuizPage() {
   const params = useParams();
@@ -71,6 +72,7 @@ export default function JobQuizPage() {
       })
       .catch(err => {
         if (cancelled) return;
+        if (isPremiumRequired(err)) { setPhase('premium'); return; }
         setErrorMessage(err?.message || 'Could not load this quiz.');
         setPhase('error');
       });
@@ -89,6 +91,7 @@ export default function JobQuizPage() {
         setPhase('result');
       })
       .catch(err => {
+        if (isPremiumRequired(err)) { setPhase('premium'); return; }
         setErrorMessage(err?.message || 'Could not submit your quiz.');
         setPhase('error');
       })
@@ -125,6 +128,7 @@ export default function JobQuizPage() {
         window.history.replaceState(null, '', url.toString());
       })
       .catch(err => {
+        if (isPremiumRequired(err)) { setPhase('premium'); return; }
         setErrorMessage(err?.message || 'Could not load questions for this subject.');
         setPhase('error');
       })
@@ -144,6 +148,7 @@ export default function JobQuizPage() {
         setPhase('intro');
       })
       .catch(err => {
+        if (isPremiumRequired(err)) { setPhase('premium'); return; }
         setErrorMessage(err?.message || 'Could not load this quiz.');
         setPhase('error');
       });
@@ -185,6 +190,17 @@ export default function JobQuizPage() {
             Log in / Sign up
           </button>
         </div>
+        <Footer />
+      </>
+    );
+  }
+
+  if (phase === 'premium') {
+    return (
+      <>
+        <Navbar onLoginOpen={() => setAuthOpen(true)} />
+        <AuthModal isOpen={authOpen} onClose={() => setAuthOpen(false)} />
+        <Paywall variant="page" title="Mock tests are part of Premium" message="Subscribe to take unlimited timed mock tests and practise every MCQ, with answers and explanations." onLogin={() => setAuthOpen(true)} />
         <Footer />
       </>
     );
