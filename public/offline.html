@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en-PK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1B4FD8">
+<title>You're offline | PrepHub PK</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;font-family:'DM Sans',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(160deg,#EEF3FF 0%,#FFFFFF 60%);color:#0F172A}
+  .card{max-width:420px;width:100%;text-align:center;background:#fff;border:1px solid #E2E8F0;border-radius:24px;padding:36px 28px;box-shadow:0 20px 50px -20px rgba(27,79,216,.25)}
+  img{width:72px;height:72px;border-radius:20px;margin-bottom:20px}
+  h1{font-family:Sora,system-ui,sans-serif;font-size:22px;margin-bottom:10px}
+  p{color:#64748B;font-size:15px;line-height:1.6;margin-bottom:24px}
+  button{border:0;cursor:pointer;background:linear-gradient(135deg,#1B4FD8,#6366F1);color:#fff;font-weight:700;font-size:15px;padding:13px 28px;border-radius:12px}
+  small{display:block;margin-top:18px;color:#94A3B8;font-size:13px}
+</style>
+</head>
+<body>
+  <div class="card">
+    <img src="/icons/icon-192.png" alt="PrepHub PK">
+    <h1>You're offline</h1>
+    <p>PrepHub PK needs an internet connection to load jobs, MCQs and mock tests. Please check your mobile data or Wi-Fi and try again.</p>
+    <button onclick="location.reload()">Try again</button>
+    <small>Pages you opened recently may still work offline.</small>
+  </div>
+  <script>window.addEventListener('online',function(){location.reload()});</script>
+</body>
+</html>

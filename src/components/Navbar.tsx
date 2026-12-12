@@ -2,7 +2,9 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Search, X, User, ChevronDown, BookOpen, Briefcase, BarChart2, LogOut, Sparkles, ArrowRight, Keyboard, Crown } from 'lucide-react';
+import { Search, X, User, ChevronDown, BookOpen, Briefcase, BarChart2, LogOut, Sparkles, ArrowRight, Keyboard, Crown, Download } from 'lucide-react';
+import { useInstallMode, openIosInstallHelp } from '@/components/PwaInstall';
+import { promptInstall } from '@/lib/pwa';
 import { useAuth } from '@/lib/auth-context';
 
 interface NavbarProps {
@@ -35,6 +37,8 @@ function LogoMark({ size = 38 }: { size?: number }) {
 
 export default function Navbar({ onLoginOpen }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const installMode = useInstallMode();
+  const installApp = () => { setMenuOpen(false); if (installMode === 'ios') openIosInstallHelp(); else promptInstall(); };
   const [searchOpen, setSearchOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -260,6 +264,12 @@ export default function Navbar({ onLoginOpen }: NavbarProps) {
                   {link.label}
                 </Link>
               ))}
+
+              {installMode !== 'none' && (
+                <button onClick={installApp} className={`ph-m-link${menuOpen ? ' ph-m-item-anim' : ''}`} style={{ animationDelay: '0.22s', color: 'var(--primary)', fontWeight: 600 }}>
+                  <Download size={16} /> Install PrepHub app
+                </button>
+              )}
 
               {isLoggedIn ? (
                 <div className={menuOpen ? 'ph-m-item-anim' : ''} style={{ marginTop: 10, paddingTop: 10, borderTop: '1px solid var(--border)', animationDelay: '0.25s' }}>

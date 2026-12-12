@@ -1,10 +1,11 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import "./globals.css";
 import { AuthProvider } from "@/lib/auth-context";
 import { Toaster } from "react-hot-toast";
 import MotionReveal from "@/components/MotionReveal";
 import JsonLd from "@/components/JsonLd";
+import PwaInstall from "@/components/PwaInstall";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { organizationLd, websiteLd } from "@/lib/seo";
 
@@ -55,6 +56,15 @@ export const metadata: Metadata = {
     description: siteDescription,
   },
   category: "education",
+  // Installed app (PWA): iPhone home-screen title and status bar style.
+  appleWebApp: { capable: true, title: "PrepHub PK", statusBarStyle: "default" },
+  formatDetection: { telephone: false },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#1B4FD8",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -64,7 +74,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
         <Script src="https://accounts.google.com/gsi/client" strategy="afterInteractive" />
         {GTM_ID && (
           <Script id="gtm" strategy="afterInteractive">
@@ -95,6 +104,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <AuthProvider googleClientId={process.env.GOOGLE_CLIENT_ID || ''}>
           {children}
           <MotionReveal />
+          <PwaInstall />
           <Toaster position="top-center" toastOptions={{ duration: 4000 }} />
         </AuthProvider>
       </body>
