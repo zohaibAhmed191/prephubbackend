@@ -24,8 +24,8 @@ export async function commissionMetadata(id: string): Promise<Metadata> {
   const { c, jobs, active } = await load(id);
   const n = active.length;
   return pageMeta({
-    title: `${c.code} Jobs ${CURRENT_YEAR}: Latest ${c.code} Vacancies, MCQs & Mock Tests`,
-    description: `${n > 0 ? `${n} open` : 'Latest'} ${c.code} (${c.name}) jobs ${CURRENT_YEAR} with last dates, eligibility and quota, plus free subject-wise MCQs and timed mock tests to prepare.`.slice(0, 160),
+    title: `${c.label ?? c.code} Jobs ${CURRENT_YEAR}: Latest ${c.label ?? c.code} Vacancies, MCQs & Mock Tests`,
+    description: `${n > 0 ? `${n} open` : 'Latest'} ${c.label ?? c.code} (${c.name}) jobs ${CURRENT_YEAR} with last dates, eligibility and quota, plus free subject-wise MCQs and timed mock tests to prepare.`.slice(0, 160),
     path: `/jobs/${id}`,
     absoluteTitle: true,
     // No jobs at all yet = thin page; keep it out of Google until it has content.
@@ -36,18 +36,18 @@ export async function commissionMetadata(id: string): Promise<Metadata> {
 function faqsFor(c: (typeof COMMISSIONS)[string], activeCount: number) {
   return [
     {
-      q: `How many ${c.code} jobs are open right now?`,
+      q: `How many ${c.label ?? c.code} jobs are open right now?`,
       a: activeCount > 0
-        ? `There are currently ${activeCount} open ${c.code} jobs listed on ${SITE_NAME}, each with its last date, seats, eligibility and quota.`
-        : `There are no open ${c.code} jobs listed at the moment. New ${c.code} advertisements are added to ${SITE_NAME} as soon as they are published.`,
+        ? `There are currently ${activeCount} open ${c.label ?? c.code} jobs listed on ${SITE_NAME}, each with its last date, seats, eligibility and quota.`
+        : `There are no open ${c.label ?? c.code} jobs listed at the moment. New ${c.label ?? c.code} advertisements are added to ${SITE_NAME} as soon as they are published.`,
     },
     {
-      q: `How do I apply for ${c.code} jobs?`,
+      q: `How do I apply for ${c.label ?? c.code} jobs?`,
       a: `Applications are submitted on the official ${c.name} website${c.site ? ` (${c.site.replace('https://', '')})` : ''} before the last date. Each job page on ${SITE_NAME} links to the official source and summarises eligibility, age limit and quota.`,
     },
     {
-      q: `How can I prepare for the ${c.code} test?`,
-      a: `Most ${c.code} recruitment tests are multiple-choice. Practise the subjects listed on each job page with ${SITE_NAME}'s free MCQs with answers and explanations, then take timed mock tests to check your speed and accuracy.`,
+      q: `How can I prepare for the ${c.label ?? c.code} test?`,
+      a: `Most ${c.label ?? c.code} recruitment tests are multiple-choice. Practise the subjects listed on each job page with ${SITE_NAME}'s free MCQs with answers and explanations, then take timed mock tests to check your speed and accuracy.`,
     },
     {
       q: `Is ${SITE_NAME} free?`,
@@ -68,7 +68,7 @@ export default async function CommissionJobsPage({ id }: { id: string }) {
   const itemList = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    name: `${c.code} Jobs ${CURRENT_YEAR}`,
+    name: `${c.label ?? c.code} Jobs ${CURRENT_YEAR}`,
     itemListElement: active.slice(0, 50).map((j, i) => ({
       '@type': 'ListItem', position: i + 1, url: absoluteUrl(`/jobs/${j.slug}`), name: `${j.title} (${j.grade})`,
     })),
@@ -77,7 +77,7 @@ export default async function CommissionJobsPage({ id }: { id: string }) {
   return (
     <SiteChrome>
       <JsonLd data={[
-        breadcrumbLd([{ name: SITE_NAME, path: '/' }, { name: 'Jobs', path: '/jobs' }, { name: `${c.code} Jobs`, path: `/jobs/${id}` }]),
+        breadcrumbLd([{ name: SITE_NAME, path: '/' }, { name: 'Jobs', path: '/jobs' }, { name: `${c.label ?? c.code} Jobs`, path: `/jobs/${id}` }]),
         itemList,
         faqLd(faqs),
       ]} />
@@ -88,29 +88,29 @@ export default async function CommissionJobsPage({ id }: { id: string }) {
           <ChevronRight size={13} color="var(--muted-light)" />
           <Link href="/jobs" style={{ color: 'var(--muted)', textDecoration: 'none' }}>Jobs</Link>
           <ChevronRight size={13} color="var(--muted-light)" />
-          <span style={{ color: 'var(--dark)', fontWeight: 500 }}>{c.code} Jobs</span>
+          <span style={{ color: 'var(--dark)', fontWeight: 500 }}>{c.label ?? c.code} Jobs</span>
         </div>
       </nav>
 
       <div className="ph-hero" style={{ background: 'var(--dark)', padding: '44px 20px 52px' }}>
         <div style={{ maxWidth: 820, margin: '0 auto', textAlign: 'center' }}>
           <h1 style={{ fontSize: 'clamp(26px, 4vw, 36px)', fontWeight: 800, color: 'white', marginBottom: 12, fontFamily: 'Sora, sans-serif' }}>
-            {c.code} Jobs {CURRENT_YEAR}
+            {c.label ?? c.code} Jobs {CURRENT_YEAR}
           </h1>
           <p style={{ fontSize: 16, color: '#CBD5E1', lineHeight: 1.7, margin: 0 }}>
             Latest {c.name} vacancies for {c.region}: last dates, seats, eligibility and quota for every post,
-            with free MCQs and mock tests to prepare for the {c.code} test.
+            with free MCQs and mock tests to prepare for the {c.label ?? c.code} test.
           </p>
         </div>
       </div>
 
       <div style={{ maxWidth: '95%', margin: '0 auto', padding: '32px 20px 20px' }}>
         <h2 style={{ fontSize: 22, fontWeight: 700, color: 'var(--dark)', marginBottom: 16 }}>
-          Open {c.code} jobs ({active.length})
+          Open {c.label ?? c.code} jobs ({active.length})
         </h2>
         {active.length === 0 ? (
           <p style={{ fontSize: 15, color: 'var(--muted)', background: 'var(--white)', border: '1.5px solid var(--border)', borderRadius: 14, padding: 24 }}>
-            No {c.code} jobs are open right now. Browse <Link href="/jobs" style={{ color: 'var(--primary)' }}>all government jobs</Link> or keep practising <Link href="/mcqs" style={{ color: 'var(--primary)' }}>MCQs</Link> so you are ready for the next advertisement.
+            No {c.label ?? c.code} jobs are open right now. Browse <Link href="/jobs" style={{ color: 'var(--primary)' }}>all government jobs</Link> or keep practising <Link href="/mcqs" style={{ color: 'var(--primary)' }}>MCQs</Link> so you are ready for the next advertisement.
           </p>
         ) : (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 16 }}>
@@ -120,9 +120,9 @@ export default async function CommissionJobsPage({ id }: { id: string }) {
 
         {topSubjects.length > 0 && (
           <section style={{ marginTop: 40 }}>
-            <h2 style={{ fontSize: 22, fontWeight: 700, color: 'var(--dark)', marginBottom: 8 }}>Prepare for the {c.code} test</h2>
+            <h2 style={{ fontSize: 22, fontWeight: 700, color: 'var(--dark)', marginBottom: 8 }}>Prepare for the {c.label ?? c.code} test</h2>
             <p style={{ fontSize: 15, color: 'var(--muted)', marginBottom: 16 }}>
-              Subjects that appear most often in current {c.code} job tests. Each page has MCQs with answers and explanations.
+              Subjects that appear most often in current {c.label ?? c.code} job tests. Each page has MCQs with answers and explanations.
             </p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
               {topSubjects.map(s => (
@@ -136,7 +136,7 @@ export default async function CommissionJobsPage({ id }: { id: string }) {
 
         {closed.length > 0 && (
           <section style={{ marginTop: 40 }}>
-            <h2 style={{ fontSize: 22, fontWeight: 700, color: 'var(--dark)', marginBottom: 12 }}>Recently closed {c.code} jobs</h2>
+            <h2 style={{ fontSize: 22, fontWeight: 700, color: 'var(--dark)', marginBottom: 12 }}>Recently closed {c.label ?? c.code} jobs</h2>
             <ul style={{ listStyle: 'none', padding: 0, margin: 0, background: 'var(--white)', border: '1.5px solid var(--border)', borderRadius: 14 }}>
               {closed.slice(0, 30).map((j, i) => (
                 <li key={j.slug} style={{ padding: '12px 18px', borderTop: i ? '1px solid var(--border)' : 'none', display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
@@ -149,7 +149,7 @@ export default async function CommissionJobsPage({ id }: { id: string }) {
         )}
 
         <section style={{ marginTop: 40 }}>
-          <h2 style={{ fontSize: 22, fontWeight: 700, color: 'var(--dark)', marginBottom: 12 }}>{c.code} jobs: frequently asked questions</h2>
+          <h2 style={{ fontSize: 22, fontWeight: 700, color: 'var(--dark)', marginBottom: 12 }}>{c.label ?? c.code} jobs: frequently asked questions</h2>
           {faqs.map(f => (
             <details key={f.q} style={{ background: 'var(--white)', border: '1.5px solid var(--border)', borderRadius: 14, padding: '14px 18px', marginBottom: 10 }}>
               <summary style={{ fontSize: 15, fontWeight: 600, color: 'var(--dark)', cursor: 'pointer' }}>{f.q}</summary>
@@ -161,7 +161,7 @@ export default async function CommissionJobsPage({ id }: { id: string }) {
         <p style={{ fontSize: 14, color: 'var(--muted)', marginTop: 28 }}>
           Other commissions:{' '}
           {Object.entries(COMMISSIONS).filter(([k]) => k !== id).map(([k, v], i) => (
-            <span key={k}>{i ? ' · ' : ''}<Link href={`/jobs/${k}`} style={{ color: 'var(--primary)', textDecoration: 'none' }}>{v.code} jobs</Link></span>
+            <span key={k}>{i ? ' · ' : ''}<Link href={`/jobs/${k}`} style={{ color: 'var(--primary)', textDecoration: 'none' }}>{v.label ?? v.code} jobs</Link></span>
           ))}
         </p>
       </div>

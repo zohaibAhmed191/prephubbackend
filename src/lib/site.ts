@@ -28,7 +28,7 @@ export function slugify(text: string): string {
 }
 
 /** Commission landing pages (/jobs/fpsc etc.). Full names help rankings and AI answers. */
-export const COMMISSIONS: Record<string, { code: string; name: string; region: string; site?: string }> = {
+export const COMMISSIONS: Record<string, { code: string; name: string; region: string; site?: string; label?: string }> = {
   fpsc: { code: 'FPSC', name: 'Federal Public Service Commission', region: 'Federal (all Pakistan)', site: 'https://www.fpsc.gov.pk' },
   ppsc: { code: 'PPSC', name: 'Punjab Public Service Commission', region: 'Punjab', site: 'https://www.ppsc.gop.pk' },
   spsc: { code: 'SPSC', name: 'Sindh Public Service Commission', region: 'Sindh', site: 'https://www.spsc.gov.pk' },
@@ -41,4 +41,5 @@ export const COMMISSIONS: Record<string, { code: string; name: string; region: s
   scp: { code: 'SCP', name: 'Supreme Court of Pakistan', region: 'Islamabad, Lahore, Karachi & all provinces', site: 'https://www.supremecourt.gov.pk' },
   fbr: { code: 'FBR', name: 'Federal Board of Revenue (FBR)', region: 'All Pakistan (regional quotas)', site: 'https://www.fbr.gov.pk' },
   npf: { code: 'NPF', name: 'NPF Testing and Assessment Services', region: 'All Pakistan' },
+  sindh: { code: 'SINDH', label: 'Sindh Govt', name: 'Sindh Government Departments', region: 'Sindh (district-wise)', site: 'https://www.sindh.gov.pk' },
 };

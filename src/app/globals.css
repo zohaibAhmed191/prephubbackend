@@ -73,6 +73,7 @@ h1, h2, h3, h4, h5, h6 { font-family: 'Sora', sans-serif; line-height: 1.2; }
 .tag-pims { background: #FDF2F8; color: #BE185D; }
 .tag-scp  { background: #F5F3FF; color: #5B21B6; }
 .tag-fbr  { background: #ECFEFF; color: #0E7490; }
+.tag-sindh { background: #FEF9C3; color: #A16207; }
 .tag-other { background: #F1F5F9; color: #475569; }
 
 .modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.65); backdrop-filter: blur(4px); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 16px; animation: fadeIn 0.2s ease; }
