@@ -11,7 +11,9 @@ const BACKEND_URL = (process.env.BACKEND_URL || 'http://localhost:8000').replace
 async function getJson<T>(path: string, revalidate: number): Promise<T | null> {
   try {
     const res = await fetch(`${BACKEND_URL}/api${path}`, {
-      headers: { Accept: 'application/json' },
+      // Secret shared only between Vercel and the backend; the backend
+      // rejects API calls without it, so it cannot be used directly.
+      headers: { Accept: 'application/json', 'X-PH-Key': process.env.FRONTEND_API_KEY || '' },
       next: { revalidate },
     });
     if (!res.ok) return null;

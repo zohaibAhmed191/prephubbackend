@@ -283,6 +283,9 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const token = getToken();
   const isForm = typeof FormData !== 'undefined' && options.body instanceof FormData;
   const headers: Record<string, string> = {
+    // Marks the request as coming from this website's own code; the /api
+    // proxy (src/proxy.ts) hides the API from anyone opening it directly.
+    'X-PH-Client': 'web',
     Accept: 'application/json',
     // FormData sets its own multipart Content-Type (with the boundary).
     ...(isForm ? {} : { 'Content-Type': 'application/json' }),
@@ -437,7 +440,7 @@ export const api = {
   getPaymentQr: async (method: PaymentMethod, version?: number | null): Promise<string> => {
     const token = getToken();
     const res = await fetch(`${API_URL}/subscription/qr/${method}${version ? `?v=${version}` : ''}`, {
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      headers: token ? { Authorization: `Bearer ${token}`, 'X-PH-Client': 'web' } : { 'X-PH-Client': 'web' },
     });
     if (!res.ok) throw new ApiError('Could not load the QR code.', res.status);
     return URL.createObjectURL(await res.blob());
