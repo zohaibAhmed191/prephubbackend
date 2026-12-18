@@ -113,7 +113,7 @@ export default async function CommissionJobsPage({ id }: { id: string }) {
             No {c.label ?? c.code} jobs are open right now. Browse <Link href="/jobs" style={{ color: 'var(--primary)' }}>all government jobs</Link> or keep practising <Link href="/mcqs" style={{ color: 'var(--primary)' }}>MCQs</Link> so you are ready for the next advertisement.
           </p>
         ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 16 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gridAutoRows: '1fr', gap: 16 }}>
             {active.map(job => <JobCard key={job.slug} job={job} />)}
           </div>
         )}

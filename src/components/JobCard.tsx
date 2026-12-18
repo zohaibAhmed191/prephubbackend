@@ -27,8 +27,13 @@ export default function JobCard({ job }: { job: Job }) {
   const tagClass = `tag-${job.commission.toLowerCase()}`;
 
   return (
-    <Link href={jobHref(job)} style={{ textDecoration: 'none' }}>
+    // The link fills its grid cell and the card fills the link, so every
+    // card in a row has the same height; the footer is pinned to the bottom.
+    <Link href={jobHref(job)} style={{ textDecoration: 'none', display: 'flex', height: '100%' }}>
       <div className="card-hover" style={{
+        width: '100%',
+        display: 'flex',
+        flexDirection: 'column',
         background: 'var(--white)',
         borderRadius: 14,
         padding: 20,
@@ -48,7 +53,7 @@ export default function JobCard({ job }: { job: Job }) {
         )}
 
         {/* Top row */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12, paddingTop: job.featured && !isClosed ? 12 : 0 }}>
           <div style={{ flex: 1, paddingRight: 40 }}>
             <h3 style={{ fontSize: 16, fontWeight: 700, color: 'var(--dark)', marginBottom: 4 }}>{job.title}</h3>
             <p style={{ fontSize: 13, color: 'var(--muted)', lineHeight: 1.4 }}>{job.department}</p>
@@ -86,7 +91,7 @@ export default function JobCard({ job }: { job: Job }) {
         </div>
 
         {/* Bottom row */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 12, borderTop: '1px solid var(--border)' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 12, borderTop: '1px solid var(--border)', marginTop: 'auto' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             {isClosed ? (
               <span style={{

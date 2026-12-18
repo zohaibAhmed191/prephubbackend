@@ -258,7 +258,7 @@ export default function HomeClient({ initialJobs = [], initialSubjects = [] }: {
               <p style={{ fontSize: 13, color: 'var(--muted)' }}>New job alerts are added daily. Check back soon.</p>
             </div>
           ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 18 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gridAutoRows: '1fr', gap: 18 }}>
               {shownJobs.slice(0, 6).map(job => <JobCard key={job.id} job={job} />)}
             </div>
           )}
