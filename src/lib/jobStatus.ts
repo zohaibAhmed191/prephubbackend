@@ -33,10 +33,14 @@ export function isJobClosed(job: WithLastDate): boolean {
   return daysLeft(job) < 0;
 }
 
-export type JobStatusFilter = 'active' | 'closed';
+export type JobStatusFilter = 'active' | 'upcoming' | 'closed';
 
 export function filterByStatus<T extends WithLastDate>(jobs: T[], status: JobStatusFilter): T[] {
-  const list = jobs.filter(j => (status === 'closed' ? isJobClosed(j) : !isJobClosed(j)));
+  // Active = open adverts; Upcoming = advert expected; Closed = last date passed.
+  const list = jobs.filter(j =>
+    status === 'upcoming' ? isUpcoming(j)
+      : status === 'closed' ? !isUpcoming(j) && isJobClosed(j)
+        : !isUpcoming(j) && !isJobClosed(j));
   // Active: soonest deadline first (already the API's order). Closed: most recently closed first.
   return status === 'closed'
     ? [...list].sort((a, b) => String(b.lastDate).localeCompare(String(a.lastDate)))

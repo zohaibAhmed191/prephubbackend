@@ -7,7 +7,7 @@ import AuthModal from '@/components/AuthModal';
 import { Spinner } from '@/components/Spinner';
 import { api, Job } from '@/lib/api';
 import JobStatusToggle from '@/components/JobStatusToggle';
-import { filterByStatus, isJobClosed, JobStatusFilter } from '@/lib/jobStatus';
+import { filterByStatus, isJobClosed, isUpcoming, JobStatusFilter } from '@/lib/jobStatus';
 import { useScrollToResultsOnChange } from '@/lib/scrollToResults';
 import { Search, Filter, SlidersHorizontal, X } from 'lucide-react';
 
@@ -58,7 +58,7 @@ export default function JobsClient({ initialJobs = [], initialQuery = '', initia
     setStatus(next);
     // Keep the choice in the URL so it survives a refresh and can be shared.
     const url = new URL(window.location.href);
-    if (next === 'closed') url.searchParams.set('status', 'closed');
+    if (next !== 'active') url.searchParams.set('status', next);
     else url.searchParams.delete('status');
     window.history.replaceState(null, '', url.toString());
   };
@@ -71,10 +71,11 @@ export default function JobsClient({ initialJobs = [], initialQuery = '', initia
     const matchLoc = location === 'All' || j.location === location;
     return matchSearch && matchComm && matchLoc;
   });
-  const closedCount = matching.filter(isJobClosed).length;
-  const activeCount = matching.length - closedCount;
+  const upcomingCount = matching.filter(isUpcoming).length;
+  const closedCount = matching.filter(j => !isUpcoming(j) && isJobClosed(j)).length;
+  const activeCount = matching.length - closedCount - upcomingCount;
   const filtered = filterByStatus(matching, status);
-  const totalActive = jobs.filter(j => !isJobClosed(j)).length;
+  const totalActive = filterByStatus(jobs, 'active').length;
 
   return (
     <>
@@ -154,6 +155,7 @@ export default function JobsClient({ initialJobs = [], initialQuery = '', initia
                   value={status}
                   onChange={changeStatus}
                   activeCount={loading ? undefined : activeCount}
+                  upcomingCount={loading ? undefined : upcomingCount}
                   closedCount={loading ? undefined : closedCount}
                 />
                 <p style={{ fontSize: 14, color: 'var(--muted)' }}>
@@ -184,7 +186,7 @@ export default function JobsClient({ initialJobs = [], initialQuery = '', initia
               <div style={{ textAlign: 'center', padding: '60px 20px', background: 'var(--white)', borderRadius: 14, border: '1.5px solid var(--border)' }}>
                 <div style={{ fontSize: 48, marginBottom: 12 }}>🔍</div>
                 <h3 style={{ fontSize: 18, fontWeight: 700, color: 'var(--dark)', marginBottom: 8 }}>
-                  {status === 'active' ? 'No active jobs found' : 'No closed jobs found'}
+                  {status === 'active' ? 'No active jobs found' : status === 'upcoming' ? 'No upcoming jobs found' : 'No closed jobs found'}
                 </h3>
                 <p style={{ fontSize: 14, color: 'var(--muted)' }}>
                   {status === 'active' && closedCount > 0

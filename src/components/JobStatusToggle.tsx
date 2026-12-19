@@ -6,12 +6,16 @@ interface Props {
   onChange: (value: JobStatusFilter) => void;
   activeCount?: number;
   closedCount?: number;
+  /** Shown only when there is at least one upcoming job (or it is selected). */
+  upcomingCount?: number;
 }
 
 // Segmented "Active | Closed" switch used wherever jobs are listed.
-export default function JobStatusToggle({ value, onChange, activeCount, closedCount }: Props) {
+export default function JobStatusToggle({ value, onChange, activeCount, closedCount, upcomingCount }: Props) {
   const options: { key: JobStatusFilter; label: string; count?: number }[] = [
     { key: 'active', label: 'Active', count: activeCount },
+    ...((upcomingCount ?? 0) > 0 || value === 'upcoming'
+      ? [{ key: 'upcoming' as const, label: 'Upcoming', count: upcomingCount }] : []),
     { key: 'closed', label: 'Closed', count: closedCount },
   ];
   return (
@@ -32,13 +36,16 @@ export default function JobStatusToggle({ value, onChange, activeCount, closedCo
               display: 'inline-flex', alignItems: 'center', gap: 6,
               padding: '7px 14px', borderRadius: 7, border: 'none', cursor: 'pointer',
               fontSize: 13, fontWeight: 600, fontFamily: 'DM Sans, sans-serif',
-              background: selected ? (o.key === 'active' ? 'var(--primary)' : 'var(--dark)') : 'transparent',
+              background: selected ? (o.key === 'active' ? 'var(--primary)' : o.key === 'upcoming' ? '#D97706' : 'var(--dark)') : 'transparent',
               color: selected ? 'white' : 'var(--muted)',
               transition: 'all 0.15s ease',
             }}
           >
             {o.key === 'active' && (
               <span style={{ width: 7, height: 7, borderRadius: '50%', background: selected ? '#86EFAC' : 'var(--success)' }} />
+            )}
+            {o.key === 'upcoming' && (
+              <span style={{ width: 7, height: 7, borderRadius: '50%', background: selected ? '#FDE68A' : '#F59E0B' }} />
             )}
             {o.label}
             {typeof o.count === 'number' && (

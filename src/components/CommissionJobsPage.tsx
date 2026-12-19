@@ -17,7 +17,7 @@ import { formatDate } from '@/lib/formatDate';
 async function load(id: string) {
   const c = COMMISSIONS[id];
   const jobs = (await getJobsServer()).filter(j => j.commission.toUpperCase() === c.code);
-  return { c, jobs, active: filterByStatus(jobs, 'active'), closed: filterByStatus(jobs, 'closed') };
+  return { c, jobs, active: filterByStatus(jobs, 'active'), upcoming: filterByStatus(jobs, 'upcoming'), closed: filterByStatus(jobs, 'closed') };
 }
 
 export async function commissionMetadata(id: string): Promise<Metadata> {
@@ -57,7 +57,7 @@ function faqsFor(c: (typeof COMMISSIONS)[string], activeCount: number) {
 }
 
 export default async function CommissionJobsPage({ id }: { id: string }) {
-  const { c, active, closed } = await load(id);
+  const { c, active, upcoming, closed } = await load(id);
   const faqs = faqsFor(c, active.length);
 
   // Most common exam subjects across this commission's jobs -> subject MCQ pages.
@@ -116,6 +116,20 @@ export default async function CommissionJobsPage({ id }: { id: string }) {
           <div className="job-grid-equal" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 16 }}>
             {active.map(job => <JobCard key={job.slug} job={job} />)}
           </div>
+        )}
+
+        {upcoming.length > 0 && (
+          <section style={{ marginTop: 40 }}>
+            <h2 style={{ fontSize: 22, fontWeight: 700, color: 'var(--dark)', marginBottom: 6 }}>
+              Upcoming {c.label ?? c.code} jobs ({upcoming.length})
+            </h2>
+            <p style={{ fontSize: 15, color: 'var(--muted)', marginBottom: 16 }}>
+              Advertisements expected soon. Start preparing now: MCQs and prep material are already available.
+            </p>
+            <div className="job-grid-equal" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 16 }}>
+              {upcoming.map(job => <JobCard key={job.slug} job={job} />)}
+            </div>
+          </section>
         )}
 
         {topSubjects.length > 0 && (

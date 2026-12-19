@@ -14,7 +14,7 @@ import { slugify } from '@/lib/site';
 import JobStatusToggle from '@/components/JobStatusToggle';
 import TypingTest from '@/components/TypingTest';
 import ReviewForm from '@/components/ReviewForm';
-import { filterByStatus, isJobClosed, JobStatusFilter } from '@/lib/jobStatus';
+import { filterByStatus, isJobClosed, isUpcoming, JobStatusFilter } from '@/lib/jobStatus';
 import { Search, ArrowRight, BookOpen, FileText, BarChart2, Bell, Users, TrendingUp, CheckCircle, Star, ChevronRight, Briefcase, Zap, Sparkles, Keyboard } from 'lucide-react';
 
 // "3 days ago" style label for the recent results feed.
@@ -79,9 +79,10 @@ export default function HomeClient({ initialJobs = [], initialSubjects = [] }: {
   const [statsFailed, setStatsFailed] = useState(false);
   const [resultsLoading, setResultsLoading] = useState(true);
 
-  const activeJobsCount = jobs.filter(j => !isJobClosed(j)).length;
+  const activeJobsCount = filterByStatus(jobs, 'active').length;
   const commissionJobs = jobs.filter(j => activeFilter === 'All' || j.commission === activeFilter);
-  const closedInCommission = commissionJobs.filter(isJobClosed).length;
+  const upcomingInCommission = commissionJobs.filter(isUpcoming).length;
+  const closedInCommission = commissionJobs.filter(j => !isUpcoming(j) && isJobClosed(j)).length;
   const shownJobs = filterByStatus(commissionJobs, jobStatus);
 
   useEffect(() => {
@@ -238,9 +239,19 @@ export default function HomeClient({ initialJobs = [], initialSubjects = [] }: {
             <JobStatusToggle
               value={jobStatus}
               onChange={setJobStatus}
-              activeCount={jobsLoading ? undefined : commissionJobs.length - closedInCommission}
+              activeCount={jobsLoading ? undefined : commissionJobs.length - closedInCommission - upcomingInCommission}
+              upcomingCount={jobsLoading ? undefined : upcomingInCommission}
               closedCount={jobsLoading ? undefined : closedInCommission}
             />
+            {!jobsLoading && jobStatus === 'active' && upcomingInCommission > 0 && (
+              <button type="button" onClick={() => setJobStatus('upcoming')} style={{
+                display: 'inline-flex', alignItems: 'center', gap: 6, marginLeft: 10, marginTop: 6,
+                background: '#FFFBEB', color: '#B45309', border: '1px solid #FDE68A', borderRadius: 999,
+                padding: '6px 12px', fontSize: 12.5, fontWeight: 600, cursor: 'pointer', fontFamily: 'DM Sans, sans-serif',
+              }}>
+                📣 {upcomingInCommission} upcoming job{upcomingInCommission === 1 ? '' : 's'}: start preparing early <ArrowRight size={13} />
+              </button>
+            )}
           </div>
           <div style={{ display: 'flex', gap: 8, marginBottom: 24, flexWrap: 'wrap' }}>
             {filters.map(f => (
@@ -255,7 +266,7 @@ export default function HomeClient({ initialJobs = [], initialSubjects = [] }: {
           ) : shownJobs.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '44px 20px', background: 'var(--white)', borderRadius: 14, border: '1.5px solid var(--border)' }}>
               <p style={{ fontSize: 15, fontWeight: 600, color: 'var(--dark)', marginBottom: 4 }}>
-                {jobStatus === 'active' ? 'No active jobs right now' : 'No closed jobs yet'}
+                {jobStatus === 'active' ? 'No active jobs right now' : jobStatus === 'upcoming' ? 'No upcoming jobs right now' : 'No closed jobs yet'}
                 {activeFilter !== 'All' ? ` for ${activeFilter}` : ''}
               </p>
               <p style={{ fontSize: 13, color: 'var(--muted)' }}>New job alerts are added daily. Check back soon.</p>
@@ -266,8 +277,8 @@ export default function HomeClient({ initialJobs = [], initialSubjects = [] }: {
             </div>
           )}
           <div style={{ textAlign: 'center', marginTop: 32 }}>
-            <Link href={jobStatus === 'closed' ? '/jobs?status=closed' : '/jobs'} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'var(--primary-light)', color: 'var(--primary)', padding: '13px 32px', borderRadius: 10, fontSize: 15, fontWeight: 600, textDecoration: 'none' }}>
-              Browse all {jobsLoading ? '' : (jobStatus === 'closed' ? jobs.length - activeJobsCount : activeJobsCount).toLocaleString()} {jobStatus} jobs <ArrowRight size={16} />
+            <Link href={jobStatus === 'active' ? '/jobs' : `/jobs?status=${jobStatus}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'var(--primary-light)', color: 'var(--primary)', padding: '13px 32px', borderRadius: 10, fontSize: 15, fontWeight: 600, textDecoration: 'none' }}>
+              Browse all {jobsLoading ? '' : filterByStatus(jobs, jobStatus).length.toLocaleString()} {jobStatus} jobs <ArrowRight size={16} />
             </Link>
           </div>
         </div>

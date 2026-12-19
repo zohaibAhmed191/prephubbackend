@@ -34,7 +34,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
       <JobsClient
         initialJobs={jobs}
         initialQuery={typeof sp.q === 'string' ? sp.q : ''}
-        initialStatus={sp.status === 'closed' ? 'closed' : 'active'}
+        initialStatus={sp.status === 'closed' || sp.status === 'upcoming' ? sp.status : 'active'}
       />
     </>
   );
