@@ -9,7 +9,7 @@ import PageLoader from '@/components/Spinner';
 import toast from 'react-hot-toast';
 import { sampleMCQs } from '@/lib/data';
 import { api, isPremium, Job, Material } from '@/lib/api';
-import { daysLeft as getDaysLeft } from '@/lib/jobStatus';
+import { daysLeft as getDaysLeft, isUpcoming } from '@/lib/jobStatus';
 import { formatDate } from '@/lib/formatDate';
 import { slugify } from '@/lib/site';
 import { useAuth } from '@/lib/auth-context';
@@ -108,7 +108,9 @@ export default function JobDetailClient({ slug, initialJob, related = [] }: { sl
 
   const daysLeft = getDaysLeft(job);
   const isClosed = daysLeft < 0;
-  const isUrgent = !isClosed && daysLeft <= 7;
+  const upcoming = isUpcoming(job);
+  const isUrgent = !isClosed && !upcoming && daysLeft <= 7;
+  const seatsText = job.seats ? `${job.seats} seats` : 'Seats: to be announced';
   const tagClass = `tag-${job.commission.toLowerCase()}`;
   // No MCQs yet: hide the mock test buttons and show a "being prepared" message instead of sample questions.
   const hasMcqs = job.mcqCount > 0;
@@ -146,6 +148,9 @@ export default function JobDetailClient({ slug, initialJob, related = [] }: { sl
             <div>
               <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', marginBottom: 12 }}>
                 <span className={`badge ${tagClass}`}>{job.commission}</span>
+                {upcoming && (
+                  <span style={{ background: 'rgba(245,158,11,0.25)', color: '#FCD34D', padding: '3px 10px', borderRadius: 20, fontSize: 12, fontWeight: 700 }}>Upcoming</span>
+                )}
                 {job.featured && (
                   <span style={{ background: 'rgba(99,102,241,0.3)', color: '#A5B4FC', padding: '3px 10px', borderRadius: 20, fontSize: 12, fontWeight: 600 }}>Featured</span>
                 )}
@@ -162,9 +167,9 @@ export default function JobDetailClient({ slug, initialJob, related = [] }: { sl
               <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap' }}>
                 {[
                   { icon: <MapPin size={14} />, text: job.location },
-                  { icon: <Users size={14} />, text: `${job.seats} seats` },
+                  { icon: <Users size={14} />, text: seatsText },
                   { icon: <BookOpen size={14} />, text: job.grade },
-                  { icon: <Calendar size={14} />, text: `Last date: ${formatDate(job.lastDate)}` },
+                  { icon: <Calendar size={14} />, text: upcoming ? 'Last date: to be announced' : `Last date: ${formatDate(job.lastDate)}` },
                 ].map((m, i) => (
                   <span key={i} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: 'rgba(255,255,255,0.65)' }}>
                     {m.icon} {m.text}
@@ -181,10 +186,10 @@ export default function JobDetailClient({ slug, initialJob, related = [] }: { sl
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 2 }}>
                   <Clock size={14} color={isUrgent ? '#F87171' : 'rgba(255,255,255,0.6)'} />
-                  <span style={{ fontSize: 12, color: isUrgent ? '#F87171' : 'rgba(255,255,255,0.6)' }}>{isClosed ? 'Applications' : 'Time remaining'}</span>
+                  <span style={{ fontSize: 12, color: isUrgent ? '#F87171' : 'rgba(255,255,255,0.6)' }}>{upcoming ? 'Advertisement' : isClosed ? 'Applications' : 'Time remaining'}</span>
                 </div>
                 <div style={{ fontSize: 20, fontWeight: 800, color: isUrgent ? '#F87171' : 'white', fontFamily: 'Sora, sans-serif' }}>
-                  {isClosed ? 'Closed' : daysLeft === 0 ? 'Last day' : `${daysLeft} day${daysLeft === 1 ? '' : 's'}`}
+                  {upcoming ? 'Expected soon' : isClosed ? 'Closed' : daysLeft === 0 ? 'Last day' : `${daysLeft} day${daysLeft === 1 ? '' : 's'}`}
                 </div>
               </div>
               <div style={{ display: 'flex', gap: 8 }}>
@@ -242,6 +247,14 @@ export default function JobDetailClient({ slug, initialJob, related = [] }: { sl
               {/* OVERVIEW */}
               {activeTab === 'overview' && (
                 <div>
+                  {upcoming && (
+                    <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start', background: '#FFFBEB', border: '1px solid #FDE68A', borderRadius: 12, padding: '14px 16px', marginBottom: 20 }}>
+                      <Clock size={18} color="#B45309" style={{ flexShrink: 0, marginTop: 2 }} />
+                      <div style={{ fontSize: 14, color: '#78350F', lineHeight: 1.6 }}>
+                        <strong>Upcoming: the official advertisement has not been published yet.</strong> The number of posts and the last date will be added here as soon as it is announced. Start preparing now with the MCQs, mock tests and prep material below.
+                      </div>
+                    </div>
+                  )}
                   <h2 style={{ fontSize: 16, fontWeight: 700, color: 'var(--dark)', marginBottom: 12 }}>About this Position</h2>
                   <div className="rich-content" style={{ fontSize: 14, color: 'var(--muted)', lineHeight: 1.8, marginBottom: 20 }} dangerouslySetInnerHTML={{ __html: job.description }} />
 
@@ -249,8 +262,8 @@ export default function JobDetailClient({ slug, initialJob, related = [] }: { sl
                     {[
                       { label: 'Age Limit', value: job.age },
                       { label: 'Grade / Scale', value: job.grade },
-                      { label: 'Total Seats', value: `${job.seats} posts` },
-                      { label: 'Last Date', value: formatDate(job.lastDate) },
+                      { label: 'Total Seats', value: job.seats ? `${job.seats} posts` : 'To be announced' },
+                      { label: 'Last Date', value: upcoming ? 'To be announced' : formatDate(job.lastDate) },
                       { label: 'Commission', value: job.commission },
                     ].map((item, i) => (
                       <div key={i} style={{ background: 'var(--bg)', borderRadius: 10, padding: '14px 16px' }}>
@@ -527,7 +540,7 @@ export default function JobDetailClient({ slug, initialJob, related = [] }: { sl
               { label: 'MCQs available', value: `${job.mcqCount}+` },
               { label: 'Subjects', value: job.subjects.length },
               { label: 'Grade', value: job.grade },
-              { label: 'Total seats', value: job.seats },
+              { label: 'Total seats', value: job.seats || 'TBA' },
             ].map((s, i) => (
               <div key={i} style={{ display: 'flex', justifyContent: 'space-between', padding: '9px 0', borderBottom: i < 3 ? '1px solid var(--border)' : 'none' }}>
                 <span style={{ fontSize: 13, color: 'var(--muted)' }}>{s.label}</span>
@@ -584,6 +597,12 @@ export default function JobDetailClient({ slug, initialJob, related = [] }: { sl
         .rich-content p { margin: 0 0 12px; }
         .rich-content p:last-child { margin-bottom: 0; }
         .rich-content ul, .rich-content ol { margin: 0 0 12px; padding-left: 22px; }
+        /* Urdu/Sindhi notes are right-to-left: put the bullet indent on the right. */
+        .rich-content [dir="rtl"] { text-align: right; font-size: 1.08em; line-height: 2; }
+        .rich-content ul[dir="rtl"], .rich-content ol[dir="rtl"], .rich-content [dir="rtl"] ul { padding-left: 0; padding-right: 22px; }
+        .rich-content table { border-collapse: collapse; width: 100%; margin: 0 0 12px; font-size: 13px; }
+        .rich-content th, .rich-content td { border: 1px solid var(--border); padding: 6px 10px; text-align: start; }
+        .rich-content th { background: var(--bg); color: var(--dark); }
         .rich-content li { margin-bottom: 4px; }
         .rich-content a { color: var(--primary); }
         .rich-content h3 { font-size: 15px; font-weight: 700; color: var(--dark); margin: 18px 0 8px; }

@@ -3,7 +3,7 @@ import JsonLd from '@/components/JsonLd';
 import { getJobServer, getJobsServer, htmlToText } from '@/lib/server-api';
 import { breadcrumbLd } from '@/lib/seo';
 import { SITE_NAME, absoluteUrl } from '@/lib/site';
-import { isJobClosed } from '@/lib/jobStatus';
+import { isJobClosed, isUpcoming } from '@/lib/jobStatus';
 import type { Job } from '@/lib/api';
 import JobDetailClient, { type RelatedJob } from './JobDetailClient';
 
@@ -88,7 +88,8 @@ export default async function JobPage({ params }: { params: Promise<{ slug: stri
     ]),
   ];
   // Google wants JobPosting markup removed once a job has expired.
-  if (!isJobClosed(job)) ld.unshift(jobPostingLd(job));
+  // Upcoming jobs are not open postings yet, so they get no JobPosting markup either.
+  if (!isJobClosed(job) && !isUpcoming(job)) ld.unshift(jobPostingLd(job));
 
   return (
     <>

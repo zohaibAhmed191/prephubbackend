@@ -5,7 +5,12 @@
 // day AFTER its last date. Dates are compared in Pakistan time (PKT, UTC+5)
 // so a visitor's own timezone can't flip a job early or late.
 
-type WithLastDate = { lastDate: string | null | undefined };
+type WithLastDate = { lastDate: string | null | undefined; upcoming?: boolean };
+
+/** Upcoming = advertisement expected but not published yet (no last date). */
+export function isUpcoming(job: WithLastDate): boolean {
+  return !!job.upcoming || !job.lastDate;
+}
 
 function todayInPakistan(): string {
   // en-CA formats as YYYY-MM-DD, which compares correctly as a string.
@@ -40,6 +45,7 @@ export function filterByStatus<T extends WithLastDate>(jobs: T[], status: JobSta
 
 /** Short label for cards and the job header. */
 export function deadlineLabel(job: WithLastDate): string {
+  if (isUpcoming(job)) return 'Advert expected soon';
   const d = daysLeft(job);
   if (d < 0) return 'Closed';
   if (d === 0) return 'Last day today';

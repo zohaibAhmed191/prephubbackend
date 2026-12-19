@@ -135,7 +135,10 @@ export interface Job {
   commission: string;
   grade: string;
   seats: number;
-  lastDate: string;
+  /** null for upcoming jobs whose advertisement is not out yet */
+  lastDate: string | null;
+  /** Advertisement expected but not published yet (no last date; seats 0 = to be announced). */
+  upcoming?: boolean;
   publishDate: string | null;
   location: string;
   subjects: string[];

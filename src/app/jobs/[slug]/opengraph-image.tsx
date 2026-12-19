@@ -13,7 +13,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const job = await getJobServer(slug);
   const title = job?.title ?? 'Government Job';
   const facts = job
-    ? [job.commission, job.grade, job.seats ? `${job.seats} post${job.seats > 1 ? 's' : ''}` : '', job.lastDate ? `Last date ${formatDate(job.lastDate)}` : '']
+    ? [job.commission, job.grade, job.seats ? `${job.seats} post${job.seats > 1 ? 's' : ''}` : '', job.upcoming || !job.lastDate ? 'Advert expected soon' : `Last date ${formatDate(job.lastDate)}`]
         .filter(Boolean)
     : [];
 

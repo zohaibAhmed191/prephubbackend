@@ -35,7 +35,7 @@ export async function GET() {
       .map(([id, c]) => `- [${c.code} jobs](${SITE_URL}/jobs/${id}): ${c.name}`),
     '',
     `## Open jobs (${active.length})`,
-    ...active.slice(0, 150).map(j => `- [${j.commission} ${j.title} (${j.grade})](${SITE_URL}/jobs/${j.slug}): ${j.seats} post(s), ${j.location}, last date ${j.lastDate}`),
+    ...active.slice(0, 150).map(j => `- [${j.commission} ${j.title} (${j.grade})](${SITE_URL}/jobs/${j.slug}): ${j.seats ? `${j.seats} post(s)` : 'posts to be announced'}, ${j.location}, ${j.lastDate ? `last date ${j.lastDate}` : 'advertisement expected soon'}`),
     '',
     '## MCQ subjects',
     ...subjects.map(s => `- [${s.subject} MCQs](${SITE_URL}/mcqs/${slugify(s.subject)}): ${s.mcqCount} questions`),

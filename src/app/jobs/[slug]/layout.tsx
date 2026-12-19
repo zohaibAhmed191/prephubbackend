@@ -43,7 +43,9 @@ export async function generateMetadata(
     job.department ? `in ${clean(job.department).split(',')[0]}` : '',
   ].filter(Boolean).join(' ');
   const seatsText = job.seats ? ` ${job.seats} post${job.seats > 1 ? 's' : ''}.` : '';
-  const lastDateText = job.lastDate ? ` Last date: ${formatDate(clean(job.lastDate))}.` : '';
+  const lastDateText = job.upcoming || !job.lastDate
+    ? ' Advertisement expected soon: start preparing now.'
+    : ` Last date: ${formatDate(clean(job.lastDate))}.`;
   const defaultDescription = truncate(
     `${parts}.${seatsText}${lastDateText} Eligibility, quota, how to apply, plus ${job.mcqCount ? job.mcqCount.toLocaleString() + ' ' : ''}free MCQs and mock tests.`,
     160,

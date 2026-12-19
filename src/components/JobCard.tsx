@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { Calendar, MapPin, Users, BookOpen, ChevronRight, Clock } from 'lucide-react';
 import { jobHref } from '@/lib/api';
-import { daysLeft as getDaysLeft, deadlineLabel } from '@/lib/jobStatus';
+import { daysLeft as getDaysLeft, deadlineLabel, isUpcoming } from '@/lib/jobStatus';
 
 interface Job {
   id: number;
@@ -12,7 +12,8 @@ interface Job {
   commission: string;
   grade: string;
   seats: number;
-  lastDate: string;
+  lastDate: string | null;
+  upcoming?: boolean;
   location: string;
   subjects: string[];
   mcqCount: number;
@@ -23,7 +24,8 @@ interface Job {
 export default function JobCard({ job }: { job: Job }) {
   const daysLeft = getDaysLeft(job);
   const isClosed = daysLeft < 0;
-  const isUrgent = !isClosed && daysLeft <= 7;
+  const upcoming = isUpcoming(job);
+  const isUrgent = !isClosed && !upcoming && daysLeft <= 7;
   const tagClass = `tag-${job.commission.toLowerCase()}`;
 
   return (
@@ -42,7 +44,15 @@ export default function JobCard({ job }: { job: Job }) {
         overflow: 'hidden',
         opacity: isClosed ? 0.78 : 1,
       }}>
-        {job.featured && !isClosed && (
+        {upcoming ? (
+          <div style={{
+            position: 'absolute', top: 0, right: 0,
+            background: 'linear-gradient(135deg, #D97706, #F59E0B)',
+            color: 'white', fontSize: 10, fontWeight: 700,
+            padding: '4px 12px', borderBottomLeftRadius: 10,
+            letterSpacing: '0.5px',
+          }}>UPCOMING</div>
+        ) : job.featured && !isClosed && (
           <div style={{
             position: 'absolute', top: 0, right: 0,
             background: 'linear-gradient(135deg, #1B4FD8, #6366F1)',
@@ -53,7 +63,7 @@ export default function JobCard({ job }: { job: Job }) {
         )}
 
         {/* Top row */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12, paddingTop: job.featured && !isClosed ? 12 : 0 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12, paddingTop: (upcoming || job.featured) && !isClosed ? 12 : 0 }}>
           <div style={{ flex: 1, paddingRight: 40 }}>
             <h3 style={{ fontSize: 16, fontWeight: 700, color: 'var(--dark)', marginBottom: 4 }}>{job.title}</h3>
             <p style={{ fontSize: 13, color: 'var(--muted)', lineHeight: 1.4 }}>{job.department}</p>
@@ -67,7 +77,7 @@ export default function JobCard({ job }: { job: Job }) {
             <MapPin size={13} /> {job.location}
           </span>
           <span style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 13, color: 'var(--muted)' }}>
-            <Users size={13} /> {job.seats} seats
+            <Users size={13} /> {job.seats ? `${job.seats} seats` : 'Seats: TBA'}
           </span>
           <span style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 13, color: 'var(--muted)' }}>
             <BookOpen size={13} /> {job.grade}
@@ -100,8 +110,8 @@ export default function JobCard({ job }: { job: Job }) {
               }}>CLOSED</span>
             ) : (
               <>
-                <Clock size={13} color={isUrgent ? '#E11D48' : 'var(--muted)'} />
-                <span style={{ fontSize: 13, color: isUrgent ? '#E11D48' : 'var(--muted)', fontWeight: isUrgent ? 600 : 400 }}>
+                <Clock size={13} color={isUrgent ? '#E11D48' : upcoming ? '#B45309' : 'var(--muted)'} />
+                <span style={{ fontSize: 13, color: isUrgent ? '#E11D48' : upcoming ? '#B45309' : 'var(--muted)', fontWeight: isUrgent || upcoming ? 600 : 400 }}>
                   {deadlineLabel(job)}
                 </span>
               </>
