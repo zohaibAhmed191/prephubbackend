@@ -101,29 +101,31 @@ export default function JobCard({ job }: { job: Job }) {
         </div>
 
         {/* Bottom row */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 12, borderTop: '1px solid var(--border)', marginTop: 'auto' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+        {/* Nothing in this row may break onto two lines: if space runs out,
+            the "Prep Ready" pill moves below the deadline instead. */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, paddingTop: 12, borderTop: '1px solid var(--border)', marginTop: 'auto' }}>
+          <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', columnGap: 8, rowGap: 6, minWidth: 0 }}>
             {isClosed ? (
               <span style={{
                 background: 'var(--bg)', color: 'var(--muted)', border: '1px solid var(--border)',
                 padding: '2px 9px', borderRadius: 5, fontSize: 11, fontWeight: 700, letterSpacing: '0.3px',
               }}>CLOSED</span>
             ) : (
-              <>
-                <Clock size={13} color={isUrgent ? '#E11D48' : upcoming ? '#B45309' : 'var(--muted)'} />
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' }}>
+                <Clock size={13} color={isUrgent ? '#E11D48' : upcoming ? '#B45309' : 'var(--muted)'} style={{ flexShrink: 0 }} />
                 <span style={{ fontSize: 13, color: isUrgent ? '#E11D48' : upcoming ? '#B45309' : 'var(--muted)', fontWeight: isUrgent || upcoming ? 600 : 400 }}>
                   {deadlineLabel(job)}
                 </span>
-              </>
+              </span>
             )}
             {job.prepReady && (
               <span style={{
                 background: 'var(--success-light)', color: 'var(--success)',
-                padding: '2px 8px', borderRadius: 5, fontSize: 11, fontWeight: 600, marginLeft: 8,
+                padding: '2px 8px', borderRadius: 5, fontSize: 11, fontWeight: 600, whiteSpace: 'nowrap',
               }}>Prep Ready</span>
             )}
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: 'var(--primary)', fontSize: 13, fontWeight: 600 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: 'var(--primary)', fontSize: 13, fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0 }}>
             Start Prep <ChevronRight size={15} />
           </div>
         </div>
