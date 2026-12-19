@@ -9,6 +9,7 @@ import AuthModal from '@/components/AuthModal';
 import { Spinner } from '@/components/Spinner';
 import { useAuth } from '@/lib/auth-context';
 import { api, Job, Subject, RecentResult, PlatformStats } from '@/lib/api';
+import { useScrollToResultsOnChange } from '@/lib/scrollToResults';
 import { slugify } from '@/lib/site';
 import JobStatusToggle from '@/components/JobStatusToggle';
 import TypingTest from '@/components/TypingTest';
@@ -66,6 +67,8 @@ export default function HomeClient({ initialJobs = [], initialSubjects = [] }: {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState('All');
   const [jobStatus, setJobStatus] = useState<JobStatusFilter>('active');
+  // Picking a commission filter or Active/Closed scrolls to the job results.
+  const jobsTopRef = useScrollToResultsOnChange<HTMLDivElement>([activeFilter, jobStatus]);
   const filters = ['All', 'FPSC', 'PPSC', 'SPSC', 'ECP', 'PIMS', 'SCP', 'FBR', 'SINDH', 'NTS', 'CSS', 'NPF'];
   const [jobs, setJobs] = useState<Job[]>(initialJobs);
   const [jobsLoading, setJobsLoading] = useState(initialJobs.length === 0);
@@ -231,7 +234,7 @@ export default function HomeClient({ initialJobs = [], initialSubjects = [] }: {
             </div>
             <Link href="/jobs" style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--primary)', fontSize: 14, fontWeight: 600, textDecoration: 'none' }}>View all <ChevronRight size={16} /></Link>
           </div>
-          <div style={{ marginBottom: 14 }}>
+          <div ref={jobsTopRef} style={{ marginBottom: 14 }}>
             <JobStatusToggle
               value={jobStatus}
               onChange={setJobStatus}
@@ -258,7 +261,7 @@ export default function HomeClient({ initialJobs = [], initialSubjects = [] }: {
               <p style={{ fontSize: 13, color: 'var(--muted)' }}>New job alerts are added daily. Check back soon.</p>
             </div>
           ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gridAutoRows: '1fr', gap: 18 }}>
+            <div className="job-grid-equal" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 18 }}>
               {shownJobs.slice(0, 6).map(job => <JobCard key={job.id} job={job} />)}
             </div>
           )}

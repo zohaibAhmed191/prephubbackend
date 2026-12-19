@@ -343,3 +343,8 @@ button:not(:disabled):active { transform: scale(0.98); }
   background: var(--primary-light, #EEF3FF); color: var(--primary, #1B4FD8); font-weight: 700; font-size: 12.5px;
 }
 .ph-ios-note { font-size: 12.5px; color: var(--muted, #64748B); margin-bottom: 16px; }
+
+/* Job card grids: every card the same height when cards sit side by side;
+   on phones (one card per row) each card keeps its natural height. */
+.job-grid-equal { grid-auto-rows: 1fr; }
+@media (max-width: 700px) { .job-grid-equal { grid-auto-rows: auto; } }

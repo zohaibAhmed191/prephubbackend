@@ -8,6 +8,7 @@ import { Spinner } from '@/components/Spinner';
 import { api, Job } from '@/lib/api';
 import JobStatusToggle from '@/components/JobStatusToggle';
 import { filterByStatus, isJobClosed, JobStatusFilter } from '@/lib/jobStatus';
+import { useScrollToResultsOnChange } from '@/lib/scrollToResults';
 import { Search, Filter, SlidersHorizontal, X } from 'lucide-react';
 
 const commissions = ['All', 'FPSC', 'PPSC', 'SPSC', 'ECP', 'NTS', 'CSS', 'KPPSC', 'BPSC', 'PIMS', 'SCP', 'FBR', 'SINDH', 'NPF'];
@@ -27,6 +28,8 @@ export default function JobsClient({ initialJobs = [], initialQuery = '', initia
   // Active by default; ?status=closed opens the closed list directly.
   const [status, setStatus] = useState<JobStatusFilter>(initialStatus);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  // Changing commission, location or Active/Closed scrolls to the top result.
+  const resultsTopRef = useScrollToResultsOnChange<HTMLDivElement>([commission, location, status]);
   const [jobs, setJobs] = useState<Job[]>(initialJobs);
   const [loading, setLoading] = useState(initialJobs.length === 0);
   const [loadError, setLoadError] = useState(false);
@@ -144,7 +147,7 @@ export default function JobsClient({ initialJobs = [], initialQuery = '', initia
           </div>
 
           {/* Jobs List */}
-          <div style={{ flex: 1, minWidth: 0 }}>
+          <div ref={resultsTopRef} style={{ flex: 1, minWidth: 0, scrollMarginTop: 96 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 20 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
                 <JobStatusToggle
